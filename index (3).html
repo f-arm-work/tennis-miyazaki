@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tennis Match Miyazaki｜宮崎のテニス練習マッチング</title>
+<meta name="description" content="宮崎市のテニス練習相手・練習イベントが見つかる無料マッチングサイト。ダブルスのペア決めツール付き。">
+<style>
+:root{--green:#0f9d58;--green-d:#0b7a44;--blue:#1a73e8;--bg:#f2f7f5;--card:#fff;--text:#173b2d;--muted:#6b7f77;--line:#dce8e2;--red:#d93025}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--green),var(--blue));color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header a{color:#fff;text-decoration:none}header h1{font-size:17px;margin:0;font-weight:800;flex:1}
+.logo{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:17px}
+.hbtn{background:rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+main{max-width:860px;margin:0 auto;padding:16px 14px 100px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px rgba(23,59,45,.05)}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}p{margin:0 0 8px}.muted{color:var(--muted);font-size:13px}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#e6f4ec;color:var(--green-d);margin:0 6px 4px 0}
+.badge.blue{background:#e8f0fe;color:#1558b8}.badge.gray{background:#eef2f1;color:#54655e}.badge.red{background:#fce8e6;color:var(--red)}.badge.amber{background:#fff4d6;color:#8a6100}
+button,.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center;font-family:inherit}
+.primary{background:var(--green);color:#fff}.primary:hover{background:var(--green-d)}.ghost{background:#fff;color:var(--green-d);border:1.5px solid var(--green)}.blue{background:var(--blue);color:#fff}.danger{background:#fff;color:var(--red);border:1.5px solid var(--red)}.small{padding:6px 10px;font-size:12px;border-radius:9px}.wide{width:100%}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fbfdfc;margin-bottom:10px;font-family:inherit}
+label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.event{display:block;color:inherit;text-decoration:none}.event .top{display:flex;justify-content:space-between;gap:8px}
+.date{font-weight:800;color:var(--blue);font-size:13px}.event h3{margin:4px 0 6px;font-size:16px}
+.progress{height:8px;background:#e7efeb;border-radius:99px;overflow:hidden;margin:8px 0 5px}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue))}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:20}
+nav a{flex:1;text-align:center;padding:8px 4px 10px;font-size:11px;color:var(--muted);text-decoration:none;font-weight:700}
+nav a.active{color:var(--green-d)}nav a span{display:block;font-size:20px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chip{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.chip.active{background:var(--green);border-color:var(--green);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.person{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;flex-wrap:wrap}
+.avatar{width:32px;height:32px;border-radius:50%;background:#e6f4ec;color:var(--green-d);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.notice{background:#fff8e6;border:1px solid #ffe1a3;color:#7a5b00;padding:10px 12px;border-radius:12px;font-size:13px;margin-bottom:14px}
+.notice.ok{background:#e6f4ec;border-color:#bfe3cf;color:var(--green-d)}
+.court-box{background:#f6faf8;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.court-box h4{margin:0 0 8px;font-size:14px;color:var(--green-d)}
+.vs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800}.team{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px}.mark{color:var(--blue);font-size:13px}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#173b2d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:90%}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs a{flex:1;text-align:center;padding:9px;border-radius:10px;background:#fff;border:1.5px solid var(--line);color:var(--muted);text-decoration:none;font-weight:700;font-size:13px}.tabs a.active{background:var(--green);color:#fff;border-color:var(--green)}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:10px 14px 110px}footer a{color:var(--muted);margin:0 6px}
+.checks label{font-weight:600;display:flex;gap:8px;align-items:center;margin-bottom:4px}.checks input{width:auto;margin:0}
+.legal h3{margin-top:18px}.legal ul{padding-left:20px;margin:0 0 8px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><a class="logo" href="#/">🎾</a><h1><a href="#/">Tennis Match Miyazaki</a></h1><span id="hUser"></span></header>
+<main id="app"><div class="card empty">読み込み中…</div></main>
+<footer><a href="#/courts">コート情報</a><a href="#/terms">利用規約</a><a href="#/privacy">プライバシーポリシー</a><a href="#/contact">お問い合わせ</a><br>© 2026 f-arm</footer>
+<nav>
+<a href="#/" data-k="home"><span>🏠</span>さがす</a>
+<a href="#/new" data-k="new"><span>➕</span>作成</a>
+<a href="#/me" data-k="me"><span>📋</span>マイページ</a>
+<a href="#/courts" data-k="courts"><span>📍</span>コート</a>
+</nav>
+<script>
+"use strict";
+/* =====================================================================
+   サイト設定（別のスポーツのサイトを作るときは、主にこのブロックだけ書き換えます）
+   ===================================================================== */
+const SUPABASE_URL="https://jdghheevgqhtwaatmoeb.supabase.co";
+const SUPABASE_KEY="sb_publishable_xDCtgm6C_N4J2HakwA8PoQ_S3KKUXgR";
+const SITE={
+ sportId:"tennis",              // schema.sql の sports.id と一致させる
+ sportName:"テニス",
+ name:"Tennis Match Miyazaki",
+ operator:"f-arm",email:"fumi1973arm@icloud.com",updated:"2026年12月6日"
+};
+const COURTS=[
+{id:"c1",name:"宮崎県総合運動公園テニスコート（ひなた TENNIS PARK MIYAZAKI）",area:"宮崎市",addr:"宮崎市大字熊野1443-12",note:"ハード24面（インドア6面）・照明あり"},
+{id:"c2",name:"生目の杜運動公園テニスコート",area:"宮崎市",addr:"宮崎市大字跡江4461-1",note:"オムニ16面・照明あり"},
+{id:"c3",name:"宮崎中央公園テニスコート",area:"宮崎市",addr:"宮崎市宮崎駅東1丁目2-7",note:"人工芝・駅近"},
+{id:"c4",name:"清武総合運動公園テニスコート",area:"清武町",addr:"宮崎市清武町",note:"砂入り人工芝12面（屋根付き3面）・照明あり"},
+{id:"c5",name:"久峰総合公園テニスコート",area:"佐土原町",addr:"宮崎市佐土原町下那珂13754",note:"人工芝・照明あり"},
+{id:"c6",name:"田野運動公園テニスコート",area:"田野町",addr:"宮崎市田野町甲2487",note:"砂入り人工芝2面・クレー2面"}];
+const AREAS=["すべて","宮崎市","清武町","佐土原町","田野町"];
+const LEVELS=["初心者歓迎","初級","中級","上級","レベル不問"];
+/* ===================================================================== */
+const DAY=["日","月","火","水","木","金","土"];
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmtDate=d=>{const x=new Date(d+"T00:00:00");return `${x.getMonth()+1}/${x.getDate()}(${DAY[x.getDay()]})`};
+const startOf=e=>new Date(`${e.date}T${e.time}:00+09:00`);
+const isPast=e=>startOf(e)<new Date();
+const courtById=id=>COURTS.find(c=>c.id===id)||COURTS[0];
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+const guard=f=>async(...a)=>{try{return await f(...a)}catch(e){console.error(e);toast(jaError(e))}};
+function jaError(e){
+ const m=(e&&e.message)||"";
+ if(/Invalid login credentials/i.test(m))return "メールアドレスまたはパスワードが違います";
+ if(/Email not confirmed/i.test(m))return "メールの確認が完了していません。届いたメールのリンクを開いてください";
+ if(/User already registered/i.test(m))return "このメールアドレスは登録済みです";
+ if(/rate limit/i.test(m))return "短時間に操作が集中しています。しばらく待ってからお試しください";
+ if(/Failed to fetch|NetworkError/i.test(m))return "通信に失敗しました。ネットワークを確認してください";
+ return m||"エラーが発生しました";
+}
+function randomInt(max){const limit=Math.floor(0xffffffff/max)*max;const b=new Uint32Array(1);do{crypto.getRandomValues(b)}while(b[0]>=limit);return b[0]%max}
+function shuffleFair(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const mapEv=r=>({id:r.id,hostId:r.host_id,title:r.title,date:r.event_date,time:String(r.start_time).slice(0,5),endTime:r.end_time?String(r.end_time).slice(0,5):"",courtId:r.court_id,courtCount:r.court_count,level:r.level,capacity:r.capacity,fee:r.fee,note:r.note||"",hostName:r.profiles?.display_name||""});
+const must=r=>{if(r.error)throw r.error;return r.data};
+const sportLevel=p=>(p?.sport_profiles||[]).find(s=>s.sport_id===SITE.sportId)?.level||"";
+/* ========= 認証 ========= */
+let ME=null;
+async function loadMe(session){
+ if(!session){ME=null;return}
+ const uid=session.user.id;
+ const [p,sp]=await Promise.all([
+  sb.from("profiles").select("display_name").eq("user_id",uid).maybeSingle(),
+  sb.from("sport_profiles").select("level,area").eq("user_id",uid).eq("sport_id",SITE.sportId).maybeSingle()]);
+ let prof=sp.data;
+ if(!prof&&p.data){
+  const d={user_id:uid,sport_id:SITE.sportId,level:"レベル不問",area:AREAS[1]};
+  await sb.from("sport_profiles").upsert(d);prof=d;
+ }
+ ME={id:uid,email:session.user.email,name:p.data?.display_name||"ユーザー",level:prof?.level||"レベル不問",area:prof?.area||AREAS[1]};
+}
+const doRegister=guard(async()=>{
+ const name=$("#r_name").value.trim(),email=$("#r_email").value.trim().toLowerCase(),pw=$("#r_pw").value;
+ if(!name||name.length>20)return toast("表示名は1〜20文字で入力してください");
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return toast("メールアドレスの形式が正しくありません");
+ if(pw.length<8)return toast("パスワードは8文字以上にしてください");
+ if(!$("#r_agree").checked)return toast("利用規約とプライバシーポリシーへの同意が必要です");
+ const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{display_name:name,sport:SITE.sportId,level:$("#r_level").value,area:$("#r_area").value},emailRedirectTo:location.origin+location.pathname}});
+ if(error)throw error;
+ if(data.user&&data.user.identities&&data.user.identities.length===0)return toast("このメールアドレスは登録済みです。ログインしてください");
+ if(data.session){toast("登録しました");location.hash="#/";return}
+ $("#app").innerHTML=`<div class="card"><h2>確認メールを送信しました</h2><div class="notice ok">${esc(email)} 宛に確認メールを送りました。メール内のリンクを開いて登録を完了し、その後ログインしてください。</div><p class="muted">届かない場合は迷惑メールフォルダもご確認ください。</p><a class="btn primary wide" href="#/login">ログイン画面へ</a></div>`;
+});
+const doLogin=guard(async()=>{
+ const email=$("#l_email").value.trim().toLowerCase(),pw=$("#l_pw").value;
+ if(!email||!pw)return toast("メールアドレスとパスワードを入力してください");
+ const {error}=await sb.auth.signInWithPassword({email,password:pw});
+ if(error)throw error;
+ bust();toast("ログインしました");location.hash="#/";
+});
+const logout=guard(async()=>{await sb.auth.signOut();bust();toast("ログアウトしました");location.hash="#/"});
+const saveProfile=guard(async()=>{
+ const name=$("#p_name").value.trim();if(!name||name.length>20)return toast("表示名は1〜20文字で入力してください");
+ must(await sb.from("profiles").update({display_name:name}).eq("user_id",ME.id));
+ must(await sb.from("sport_profiles").upsert({user_id:ME.id,sport_id:SITE.sportId,level:$("#p_level").value,area:$("#p_area").value}));
+ ME.name=name;ME.level=$("#p_level").value;ME.area=$("#p_area").value;toast("プロフィールを保存しました");render();
+});
+function need(){if(!ME){toast("ログインしてください");location.hash="#/login";return false}return true}
+/* ========= データ取得（一覧は15秒キャッシュ） ========= */
+let CACHE={t:0,events:[],stats:{},mine:{}};
+const bust=()=>{CACHE.t=0};
+async function homeData(){
+ if(Date.now()-CACHE.t<15000)return CACHE;
+ const since=ymd(new Date(Date.now()-86400000));
+ const [ev,st]=await Promise.all([
+  sb.from("events").select("*").eq("sport_id",SITE.sportId).gte("event_date",since).order("event_date").order("start_time"),
+  sb.from("event_stats").select("*").eq("sport_id",SITE.sportId)]);
+ const events=must(ev).map(mapEv),stats={};must(st).forEach(s=>stats[s.event_id]=s);
+ const mine={};
+ if(ME){must(await sb.from("event_entries").select("event_id,status").eq("user_id",ME.id).neq("status","cancelled")).forEach(x=>mine[x.event_id]=x.status)}
+ CACHE={t:Date.now(),events,stats,mine};return CACHE;
+}
+/* ========= 操作 ========= */
+const joinEvent=guard(async eid=>{
+ if(!need())return;const st=must(await sb.rpc("join_event",{p_event_id:eid}));bust();
+ toast(st==="waitlist"?"定員のためキャンセル待ちに登録しました":"参加申込しました");render();
+});
+const cancelEvent=guard(async eid=>{
+ if(!confirm("参加を取り消しますか？"))return;must(await sb.rpc("cancel_my_entry",{p_event_id:eid}));bust();toast("参加を取り消しました");render();
+});
+const removeEntry=guard(async enid=>{
+ if(!confirm("この参加者を外しますか？"))return;must(await sb.rpc("host_remove_entry",{p_entry_id:enid}));bust();render();
+});
+const approveWait=guard(async enid=>{must(await sb.rpc("host_approve_entry",{p_entry_id:enid}));bust();render()});
+const deleteEvent=guard(async eid=>{
+ if(!confirm("このイベントを削除しますか？参加申込も全て削除されます。"))return;
+ const d=must(await sb.from("events").delete().eq("id",eid).select());
+ if(!d.length)throw new Error("削除できませんでした（権限がありません）");
+ bust();toast("削除しました");location.hash="#/me/host";
+});
+const saveEvent=guard(async editId=>{
+ if(!need())return;const g=id=>$(id).value;
+ const ev={title:g("#f_title").trim(),date:g("#f_date"),time:g("#f_time"),endTime:g("#f_end"),courtId:g("#f_court"),courtCount:+g("#f_cc"),level:g("#f_level"),capacity:+g("#f_cap"),fee:+g("#f_fee"),note:g("#f_note").trim(),contact:g("#f_contact").trim()};
+ if(!ev.title)return toast("タイトルを入力してください");
+ if(!ev.date||!ev.time)return toast("日付と開始時刻を入力してください");
+ if(ev.endTime&&ev.endTime<=ev.time)return toast("終了時刻は開始時刻より後にしてください");
+ if(!(ev.capacity>=2&&ev.capacity<=48))return toast("募集人数は2〜48人で入力してください");
+ if(!(ev.courtCount>=1&&ev.courtCount<=12))return toast("コート数は1〜12で入力してください");
+ if(!(ev.fee>=0&&ev.fee<=100000))return toast("参加費が正しくありません");
+ const args={p_title:ev.title,p_date:ev.date,p_start:ev.time,p_end:ev.endTime||null,p_court:ev.courtId,p_court_count:ev.courtCount,p_level:ev.level,p_capacity:ev.capacity,p_fee:ev.fee,p_note:ev.note,p_contact:ev.contact};
+ if(editId){must(await sb.rpc("update_event",{p_event_id:editId,...args}));bust();toast("更新しました");location.hash="#/event/"+editId}
+ else{const id=must(await sb.rpc("create_event",{p_sport:SITE.sportId,...args}));bust();toast("イベントを作成しました");location.hash="#/event/"+id}
+});
+const sendContact=guard(async()=>{
+ const n=$("#c_name").value.trim(),m=$("#c_mail").value.trim(),b=$("#c_body").value.trim();
+ if(!n||!m||!b)return toast("すべての項目を入力してください");
+ must(await sb.from("contact_messages").insert({sport_id:SITE.sportId,name:n,email:m,body:b}));toast("送信しました。ありがとうございます");$("#c_body").value="";
+});
+/* ========= ペア決めロジック ========= */
+const pkey=t=>[...t].sort().join("|");
+function drawRound(names,courtCount,history){
+ const used=Math.min(courtCount,Math.floor(names.length/4));if(used<1)return null;
+ const rest={};names.forEach(x=>rest[x]=0);history.forEach(r=>r.rest.forEach(x=>{if(x in rest)rest[x]++}));
+ const past=new Set();history.forEach(r=>r.courts.forEach(c=>c.teams.forEach(t=>past.add(pkey(t)))));
+ let best=null;
+ for(let k=0;k<300;k++){
+  const s=shuffleFair(names).map((x,i)=>({x,i})).sort((a,b)=>rest[b.x]-rest[a.x]||a.i-b.i).map(o=>o.x);
+  const players=s.slice(0,used*4),resting=s.slice(used*4);let score=0;const courts=[];
+  for(let c=0;c<used;c++){const g=players.slice(c*4,c*4+4);const teams=[[g[0],g[1]],[g[2],g[3]]];teams.forEach(t=>{if(past.has(pkey(t)))score++});courts.push({teams})}
+  if(!best||score<best.score){best={score,courts,rest:resting};if(score===0)break}
+ }
+ return {courts:best.courts,rest:best.rest,repeats:best.score};
+}
+function dedupeNames(list){const seen={};return list.map(n=>{seen[n]=(seen[n]||0)+1;return seen[n]>1?`${n}(${seen[n]})`:n})}
+const mapRound=r=>({at:r.created_at,courts:r.result.courts||[],rest:r.result.rest||[],repeats:r.result.repeats||0});
+const runDraw=guard(async eid=>{
+ const checked=[...document.querySelectorAll(".att:checked")].map(i=>i.value);
+ const guests=$("#guests").value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ const names=dedupeNames([...checked,...guests]);
+ const cc=Math.floor(+$("#pcc").value);
+ if(!(cc>=1&&cc<=12))return toast("コート数は1〜12で入力してください");
+ if(names.length<4)return toast("ダブルスには4人以上必要です");
+ const hist=must(await sb.from("pair_rounds").select("*").eq("event_id",eid).order("created_at")).map(mapRound);
+ const r=drawRound(names,cc,hist);if(!r)return toast("抽選できませんでした");
+ must(await sb.from("pair_rounds").insert({event_id:eid,result:{courts:r.courts,rest:r.rest,repeats:r.repeats,courtCount:cc}}));
+ render();
+});
+const resetRounds=guard(async eid=>{
+ if(!confirm("ペア決めの履歴を消去しますか？"))return;must(await sb.from("pair_rounds").delete().eq("event_id",eid));render();
+});
+function roundHtml(r,i){
+ const cs=r.courts.map((c,k)=>`<div class="court-box"><h4>🎾 コート${k+1}</h4><div class="vs"><div class="team">${esc(c.teams[0].join("・"))}</div><div class="mark">vs</div><div class="team">${esc(c.teams[1].join("・"))}</div></div></div>`).join("");
+ const rest=r.rest.length?`<div class="court-box"><h4>⏸ 休憩（${r.rest.length}人）</h4><div class="muted">${esc(r.rest.join("・"))}（次ラウンドで優先的に出場）</div></div>`:"";
+ return `<h3>第${i+1}ラウンド <span class="muted">${new Date(r.at).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})}${r.repeats?`・同じペアの再結成${r.repeats}組`:"・過去ラウンドと同じペアなし"}</span></h3>${cs}${rest}`;
+}
+/* ========= 画面 ========= */
+let areaFilter="すべて",levelFilter="すべて",q="";
+function eventCard(e,s,mineSt){
+ s=s||{joined:0,waitlist:0};const j=s.joined,w=s.waitlist,c=courtById(e.courtId),pct=Math.min(100,Math.round(j/e.capacity*100));
+ const st=mineSt?(mineSt==="joined"?`<span class="badge blue">参加予定</span>`:`<span class="badge amber">キャンセル待ち</span>`):(j>=e.capacity?`<span class="badge red">満員</span>`:"");
+ return `<a class="card event" href="#/event/${e.id}"><div class="top"><div><div class="date">${fmtDate(e.date)} ${esc(e.time)}${e.endTime?"〜"+esc(e.endTime):""}</div><h3>${esc(e.title)}</h3></div><div>${st}<span class="badge">${esc(e.level)}</span></div></div>
+ <div class="muted">📍 ${esc(c.name)}</div><div class="progress"><span style="width:${pct}%"></span></div><div class="muted">${j}/${e.capacity}名${w?`（待ち${w}名）`:""}・${e.fee?`参加費 ¥${e.fee}`:"参加費無料"}</div></a>`;
+}
+async function vHome(){
+ const D=await homeData();
+ const list=D.events.filter(e=>!isPast(e)).filter(e=>areaFilter==="すべて"||courtById(e.courtId).area===areaFilter).filter(e=>levelFilter==="すべて"||e.level===levelFilter)
+  .filter(e=>!q||(e.title+e.note+courtById(e.courtId).name).toLowerCase().includes(q.toLowerCase()));
+ return `<div class="notice">宮崎市の${esc(SITE.sportName)}練習イベントを探せる無料サイトです。参加費は主催者への直接支払い（現地払い等）で、本サイトでは決済を行いません。</div>
+ <div class="card"><h2>練習イベントをさがす</h2>
+ <div class="chips">${AREAS.map(a=>`<div class="chip ${a===areaFilter?"active":""}" onclick="areaFilter='${a}';render()">${a}</div>`).join("")}</div>
+ <div class="grid"><input id="qbox" placeholder="キーワード（例：ダブルス）" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._t);window._t=setTimeout(async()=>{await render();const i=document.getElementById('qbox');if(i){i.focus();i.setSelectionRange(q.length,q.length)}},300)">
+ <select onchange="levelFilter=this.value;render()">${["すべて",...LEVELS].map(l=>`<option ${l===levelFilter?"selected":""}>${l}</option>`).join("")}</select></div></div>
+ ${list.length?list.map(e=>eventCard(e,D.stats[e.id],D.mine[e.id])).join(""):`<div class="card empty">${D.events.some(e=>!isPast(e))?"条件に合う練習がありません。":"まだ練習イベントが登録されていません。"}<br><a href="#/new">最初の練習を作成する</a></div>`}`;
+}
+async function vEvent(id){
+ const r=must(await sb.from("events").select(ME?"*,profiles(display_name)":"*").eq("id",id).eq("sport_id",SITE.sportId).maybeSingle());
+ if(!r)return `<div class="card empty">イベントが見つかりません。<br><a href="#/">一覧へ戻る</a></div>`;
+ const e=mapEv(r),isHost=!!(ME&&ME.id===e.hostId),past=isPast(e);
+ let J=[],W=[],contact=null,rounds=[],cj=0,cw=0;
+ if(ME){
+  const [a,b,c]=await Promise.all([
+   sb.from("event_entries").select("id,user_id,status,created_at,profiles(display_name,sport_profiles(sport_id,level))").eq("event_id",id).neq("status","cancelled").order("created_at"),
+   sb.from("event_private").select("contact").eq("event_id",id).maybeSingle(),
+   sb.from("pair_rounds").select("*").eq("event_id",id).order("created_at")]);
+  const ents=must(a).map(x=>({id:x.id,userId:x.user_id,status:x.status,name:x.profiles?.display_name||"退会済み",level:sportLevel(x.profiles)}));
+  J=ents.filter(x=>x.status==="joined");W=ents.filter(x=>x.status==="waitlist");cj=J.length;cw=W.length;
+  contact=must(b);rounds=must(c).map(mapRound);
+ }else{
+  const s=must(await sb.from("event_stats").select("*").eq("event_id",id).maybeSingle());cj=s?.joined||0;cw=s?.waitlist||0;
+ }
+ const mine=ME?[...J,...W].find(x=>x.userId===ME.id):null;
+ const canSee=isHost||(mine&&mine.status==="joined");
+ let action="";
+ if(past)action=`<div class="notice">このイベントは終了しました。</div>`;
+ else if(isHost)action=`<div class="grid"><a class="btn ghost" href="#/edit/${id}">編集</a><a class="btn blue" href="#/pair/${id}">ペア決め</a></div><button class="danger wide" style="margin-top:10px" onclick="deleteEvent('${id}')">イベントを削除</button>`;
+ else if(mine)action=`<button class="ghost wide" onclick="cancelEvent('${id}')">${mine.status==="joined"?"参加を取り消す":"キャンセル待ちを取り消す"}</button>`;
+ else action=`<button class="primary wide" onclick="joinEvent('${id}')">${cj>=e.capacity?"キャンセル待ちに登録":"参加する"}</button>${ME?"":`<p class="muted" style="margin-top:6px">参加申込には<a href="#/login">ログイン</a>が必要です。</p>`}`;
+ const parts=ME?J.map(x=>`<div class="row"><div class="person"><div class="avatar">${esc(x.name[0])}</div>${esc(x.name)}${x.userId===e.hostId?` <span class="badge gray">主催</span>`:""}<span class="muted">${esc(x.level)}</span></div>${isHost&&x.userId!==e.hostId&&!past?`<button class="danger small" onclick="removeEntry('${x.id}')">外す</button>`:""}</div>`).join(""):"";
+ const waits=ME&&W.length?(isHost?`<h3>キャンセル待ち（${W.length}）</h3>`+W.map(x=>`<div class="row"><div class="person"><div class="avatar">${esc(x.name[0])}</div>${esc(x.name)}</div><div><button class="primary small" onclick="approveWait('${x.id}')">参加にする</button> <button class="danger small" onclick="removeEntry('${x.id}')">削除</button></div></div>`).join(""):`<p class="muted">キャンセル待ち ${W.length}名</p>`):"";
+ const last=rounds[rounds.length-1];
+ return `<div class="card"><a href="#/" class="muted">← 一覧へ戻る</a><h2 style="margin-top:8px">${esc(e.title)}</h2>
+ <div><span class="badge">${esc(e.level)}</span><span class="badge blue">${e.fee?`参加費 ¥${e.fee}（現地払い等）`:"参加費無料"}</span><span class="badge gray">${cj}/${e.capacity}名</span></div>
+ <h3>📅 日時</h3><p>${fmtDate(e.date)} ${esc(e.time)}${e.endTime?"〜"+esc(e.endTime):""}</p>
+ <h3>📍 コート</h3><p><b>${esc(courtById(e.courtId).name)}</b><br><span class="muted">${esc(courtById(e.courtId).addr)}・${esc(courtById(e.courtId).note)}<br>予定コート数：${e.courtCount}面</span></p>
+ <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(courtById(e.courtId).name)}" target="_blank" rel="noopener">地図で開く</a></p>
+ <h3>📝 内容</h3><p>${esc(e.note||"—").replace(/\n/g,"<br>")}</p>
+ <h3>🙋 主催者</h3><p>${ME?esc(e.hostName||"—"):"ログインすると表示されます"}</p>
+ <h3>📨 連絡方法</h3>${canSee?`<p>${esc(contact?.contact||"主催者からの連絡をお待ちください。").replace(/\n/g,"<br>")}</p>`:`<p class="muted">参加が確定すると表示されます。</p>`}
+ <div class="progress"><span style="width:${Math.min(100,cj/e.capacity*100)}%"></span></div><p class="muted">残り${Math.max(0,e.capacity-cj)}名</p>${action}</div>
+ <div class="card"><h2>参加者（${cj}）</h2>${ME?(parts||`<p class="muted">まだ参加者がいません</p>`):`<p class="muted">参加者の名前はログインすると表示されます。</p>`}${waits}</div>
+ ${last&&canSee?`<div class="card"><h2>本日のペア・対戦表</h2>${roundHtml(last,rounds.length-1)}</div>`:""}`;
+}
+async function vForm(editId){
+ if(!ME)return vLogin("イベント作成にはログインが必要です");
+ let e={title:"",date:"",time:"09:00",endTime:"11:00",courtId:"c2",courtCount:2,level:"初級",capacity:8,fee:0,note:"",contact:""};
+ if(editId){
+  const r=must(await sb.from("events").select("*").eq("id",editId).maybeSingle());
+  if(!r||r.host_id!==ME.id)return `<div class="card empty">編集権限がありません。</div>`;
+  const p=must(await sb.from("event_private").select("contact").eq("event_id",editId).maybeSingle());
+  e={...mapEv(r),contact:p?.contact||""};
+ }
+ return `<div class="card"><h2>${editId?"イベントを編集":"練習イベントを作成"}</h2>
+ <label>タイトル</label><input id="f_title" maxlength="60" value="${esc(e.title)}" placeholder="例：日曜朝のダブルス練習">
+ <div class="grid"><div><label>日付</label><input id="f_date" type="date" min="${ymd(new Date())}" value="${esc(e.date)}"></div><div><label>開始</label><input id="f_time" type="time" value="${esc(e.time)}"></div></div>
+ <div class="grid"><div><label>終了</label><input id="f_end" type="time" value="${esc(e.endTime)}"></div><div><label>予定コート数</label><input id="f_cc" type="number" min="1" max="12" value="${e.courtCount}"></div></div>
+ <label>コート</label><select id="f_court">${COURTS.map(c=>`<option value="${c.id}" ${c.id===e.courtId?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
+ <div class="grid"><div><label>レベル</label><select id="f_level">${LEVELS.map(l=>`<option ${l===e.level?"selected":""}>${l}</option>`).join("")}</select></div><div><label>募集人数（主催者含む）</label><input id="f_cap" type="number" min="2" max="48" value="${e.capacity}"></div></div>
+ <label>参加費（円・現地払い等。本サイトでは決済しません）</label><input id="f_fee" type="number" min="0" step="100" value="${e.fee}">
+ <label>内容・持ち物</label><textarea id="f_note" rows="3" maxlength="500">${esc(e.note)}</textarea>
+ <label>連絡方法（参加確定者にのみ表示）</label><textarea id="f_contact" rows="2" maxlength="300" placeholder="例：LINEグループのURL、当日の集合場所など">${esc(e.contact)}</textarea>
+ <p class="muted">コート利用料や予約は主催者ご自身で行ってください。個人情報（電話番号等）の掲載は必要最小限にしてください。</p>
+ <button class="primary wide" onclick="saveEvent(${editId?`'${editId}'`:"null"})">${editId?"更新する":"登録する"}</button></div>`;
+}
+async function vPair(id){
+ if(!ME)return vLogin("ペア決めにはログインが必要です");
+ const r=must(await sb.from("events").select("*").eq("id",id).maybeSingle());
+ if(!r||r.host_id!==ME.id)return `<div class="card empty">主催者のみ利用できます。</div>`;
+ const e=mapEv(r);
+ const [a,b]=await Promise.all([sb.from("event_entries").select("id,user_id,profiles(display_name)").eq("event_id",id).eq("status","joined").order("created_at"),sb.from("pair_rounds").select("*").eq("event_id",id).order("created_at")]);
+ const J=must(a).map(x=>x.profiles?.display_name||"退会済み"),rounds=must(b).map(mapRound);
+ return `<div class="card"><a href="#/event/${id}" class="muted">← イベントへ戻る</a><h2 style="margin-top:8px">コート別ペア決め</h2>
+ <p class="muted">当日の出席者を選び、コート数を入力して抽選します。公平なシャッフル（Fisher-Yates＋暗号学的乱数）で、前ラウンドまでの同じペアを避け、休憩した人を優先的に出場させます。結果は参加確定者にも表示されます。</p>
+ <h3>出席者</h3><div class="checks">${J.map(n=>`<label><input type="checkbox" class="att" value="${esc(n)}" checked>${esc(n)}</label>`).join("")}</div>
+ <h3>未登録の参加者（当日参加など）</h3><textarea id="guests" rows="3" placeholder="1行に1人ずつ入力"></textarea>
+ <label>使用コート数</label><input id="pcc" type="number" min="1" max="12" value="${e.courtCount}">
+ <button class="blue wide" onclick="runDraw('${id}')">${rounds.length?"次のラウンドを抽選":"抽選する"}</button></div>
+ ${rounds.length?`<div class="card"><h2>結果</h2>${rounds.map((x,i)=>roundHtml(x,i)).reverse().join("")}<button class="danger small" onclick="resetRounds('${id}')">履歴をリセット</button></div>`:""}`;
+}
+async function vMe(tab){
+ if(!ME)return vLogin("マイページを見るにはログインしてください");
+ const [a,b,c]=await Promise.all([
+  sb.from("event_entries").select("status,events!inner(*,profiles(display_name))").eq("user_id",ME.id).eq("events.sport_id",SITE.sportId).neq("status","cancelled"),
+  sb.from("events").select("*,profiles(display_name)").eq("host_id",ME.id).eq("sport_id",SITE.sportId),
+  sb.from("event_stats").select("*").eq("sport_id",SITE.sportId)]);
+ const stats={};must(c).forEach(s=>stats[s.event_id]=s);
+ const mine=must(a).filter(x=>x.events).map(x=>({e:mapEv(x.events),st:x.status}));
+ const hosted=must(b).map(mapEv).sort((p,q2)=>startOf(p)-startOf(q2));
+ const up=mine.filter(x=>!isPast(x.e)).sort((p,q2)=>startOf(p.e)-startOf(q2.e)),past=mine.filter(x=>isPast(x.e)).sort((p,q2)=>startOf(q2.e)-startOf(p.e));
+ const cards=tab==="host"?hosted.map(e=>eventCard(e,stats[e.id],"joined")):(tab==="past"?past:up).map(x=>eventCard(x.e,stats[x.e.id],x.st));
+ return `<div class="card"><h2>こんにちは、${esc(ME.name)}さん</h2><p class="muted">${esc(ME.email)}</p>
+ <div class="grid"><div><label>表示名</label><input id="p_name" maxlength="20" value="${esc(ME.name)}"></div><div><label>レベル</label><select id="p_level">${LEVELS.map(l=>`<option ${l===ME.level?"selected":""}>${l}</option>`).join("")}</select></div></div>
+ <label>よく行くエリア</label><select id="p_area">${AREAS.slice(1).map(x=>`<option ${x===ME.area?"selected":""}>${x}</option>`).join("")}</select>
+ <div class="grid"><button class="primary" onclick="saveProfile()">保存</button><button class="ghost" onclick="logout()">ログアウト</button></div></div>
+ <div class="tabs"><a href="#/me" class="${tab==="up"?"active":""}">参加予定 ${up.length}</a><a href="#/me/host" class="${tab==="host"?"active":""}">主催 ${hosted.length}</a><a href="#/me/past" class="${tab==="past"?"active":""}">過去 ${past.length}</a></div>
+ ${cards.length?cards.join(""):`<div class="card empty">${tab==="host"?"主催イベントはありません。<br><a href='#/new'>作成する</a>":"該当するイベントはありません。<br><a href='#/'>練習を探す</a>"}</div>`}`;
+}
+function vLogin(msg){
+ return `<div class="card"><h2>ログイン</h2>${msg?`<div class="notice">${esc(msg)}</div>`:""}
+ <label>メールアドレス</label><input id="l_email" type="email" autocomplete="email"><label>パスワード</label><input id="l_pw" type="password" autocomplete="current-password">
+ <button class="primary wide" onclick="doLogin()">ログイン</button><p style="margin-top:12px" class="muted">アカウントをお持ちでない方は <a href="#/register">新規登録</a></p></div>`;
+}
+function vRegister(){
+ return `<div class="card"><h2>新規登録</h2>
+ <label>表示名（他の利用者に表示されます）</label><input id="r_name" maxlength="20"><label>メールアドレス</label><input id="r_email" type="email" autocomplete="email">
+ <label>パスワード（8文字以上）</label><input id="r_pw" type="password" autocomplete="new-password">
+ <div class="grid"><div><label>レベル</label><select id="r_level">${LEVELS.map(l=>`<option>${l}</option>`).join("")}</select></div><div><label>エリア</label><select id="r_area">${AREAS.slice(1).map(a=>`<option>${a}</option>`).join("")}</select></div></div>
+ <label style="font-weight:500;display:flex;gap:8px;align-items:flex-start"><input id="r_agree" type="checkbox" style="width:auto;margin-top:4px"><span><a href="#/terms">利用規約</a>と<a href="#/privacy">プライバシーポリシー</a>に同意します</span></label>
+ <button class="primary wide" onclick="doRegister()">登録する</button><p class="muted" style="margin-top:12px">登録済みの方は <a href="#/login">ログイン</a></p></div>`;
+}
+function vCourts(){
+ return `<div class="card"><h2>宮崎市内のテニスコート</h2><table><tr><th>コート</th><th>エリア</th><th>特徴</th></tr>${COURTS.map(c=>`<tr><td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.addr)}</span></td><td>${esc(c.area)}</td><td>${esc(c.note)}</td></tr>`).join("")}</table>
+ <p class="muted" style="margin-top:10px">※料金・面数・利用条件は変更される場合があります。予約・利用方法は<a href="https://www.city.miyazaki.miyazaki.jp/institution/type/sport/" target="_blank" rel="noopener">宮崎市の公式ページ</a>や各施設でご確認ください。</p></div>`;
+}
+function vContact(){
+ return `<div class="card"><h2>お問い合わせ</h2><p class="muted">不具合のご報告、ご意見、迷惑行為の通報などはこちらから。</p>
+ <label>お名前</label><input id="c_name" maxlength="40" value="${esc(ME?.name||"")}"><label>メールアドレス</label><input id="c_mail" type="email" maxlength="200" value="${esc(ME?.email||"")}">
+ <label>内容</label><textarea id="c_body" rows="5" maxlength="1000"></textarea><button class="primary wide" onclick="sendContact()">送信</button>
+ <p class="muted" style="margin-top:10px">運営者連絡先：${esc(SITE.operator)}（<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>）</p></div>`;
+}
+function vTerms(){return `<div class="card legal"><h2>利用規約</h2><p class="muted">最終更新：${SITE.updated}　※公開前に、必要に応じて専門家の確認を受けてください。</p>
+<h3>第1条（サービス内容）</h3><p>${SITE.name}（以下「本サービス」）は、宮崎市周辺で${esc(SITE.sportName)}の練習相手・練習イベントを探す利用者と、主催する利用者を結びつける情報提供サービスです。運営者は${esc(SITE.operator)}です。</p>
+<h3>第2条（利用者の責任）</h3><ul><li>練習の実施、コートの予約・利用料の支払い、参加費の授受は、主催者と参加者の間で行うものとし、本サービスは決済を行いません。</li><li>利用者は、自己の健康状態に配慮し、自己責任で参加するものとします。</li></ul>
+<h3>第3条（禁止事項）</h3><ul><li>法令または公序良俗に違反する行為</li><li>他の利用者への迷惑行為、ハラスメント、虚偽情報の登録</li><li>営利目的の勧誘、無断での連絡先収集・転載</li><li>本サービスの運営を妨害する行為</li></ul>
+<h3>第4条（免責）</h3><p>運営者は、利用者間のトラブル、練習中の事故・けが、コートの状況変更、掲載情報の正確性について、故意または重過失がある場合を除き責任を負いません。</p>
+<h3>第5条（利用停止・規約変更）</h3><p>運営者は、規約違反が認められる場合、事前の通知なく投稿の削除やアカウントの停止を行うことがあります。本規約は必要に応じて変更でき、変更後は本ページに掲載した時点で効力を生じます。</p>
+<h3>第6条（準拠法）</h3><p>本規約は日本法に準拠します。</p></div>`}
+function vPrivacy(){return `<div class="card legal"><h2>プライバシーポリシー</h2><p class="muted">最終更新：${SITE.updated}　※実際の運用に合わせて見直してください。</p>
+<h3>1. 取得する情報</h3><ul><li>表示名、メールアドレス、パスワード（パスワードは認証サービスで暗号化して管理され、運営者は閲覧できません）</li><li>スポーツごとのレベル、よく行くエリア</li><li>イベントの作成・参加履歴、ペア決めの結果、お問い合わせ内容</li></ul>
+<h3>2. 利用目的</h3><ul><li>本人確認、ログイン、イベントの参加管理</li><li>主催者から参加者への連絡、サービス改善、不正利用の防止</li><li>お問い合わせへの対応</li></ul>
+<h3>3. アカウントの共通利用</h3><p>運営者が提供する複数のスポーツサイトでは、同じアカウント（メールアドレス・表示名）を共通で利用できる場合があります。レベルやエリアなどはサイトごとに管理します。</p>
+<h3>4. 第三者提供・表示範囲</h3><p>法令に基づく場合を除き、本人の同意なく第三者へ提供しません。表示名とレベルは、ログインした利用者に参加者一覧として表示されます。連絡方法は主催者と参加確定者のみに表示され、メールアドレスは他の利用者に表示されません。</p>
+<h3>5. 外部サービスの利用</h3><p>本サービスは、認証・データ保管にSupabase、サイト配信に外部のホスティングサービスを利用します。データはこれらの事業者のサーバーに保管されます。アクセス解析や広告配信を導入する場合は、その内容（Cookie等の利用を含む）を本ページに追記します。</p>
+<h3>6. 開示・訂正・削除</h3><p>ご本人からの請求があった場合、合理的な範囲で対応します。お問い合わせフォームまたは ${esc(SITE.email)} までご連絡ください。</p>
+<h3>7. 運営者</h3><p>${esc(SITE.operator)}（連絡先：${esc(SITE.email)}）</p></div>`}
+/* ========= ルーター ========= */
+let _seq=0;
+async function render(){
+ const my=++_seq;const h=location.hash||"#/";const p=h.slice(2).split("/");let k="home",html="";
+ try{
+  switch(p[0]){
+   case "":html=await vHome();break;
+   case "event":html=await vEvent(p[1]);break;
+   case "new":html=await vForm();k="new";break;
+   case "edit":html=await vForm(p[1]);k="new";break;
+   case "pair":html=await vPair(p[1]);break;
+   case "me":html=await vMe(p[1]||"up");k="me";break;
+   case "login":html=vLogin();k="me";break;
+   case "register":html=vRegister();k="me";break;
+   case "courts":html=vCourts();k="courts";break;
+   case "contact":html=vContact();k="";break;
+   case "terms":html=vTerms();k="";break;
+   case "privacy":html=vPrivacy();k="";break;
+   default:html=`<div class="card empty">ページが見つかりません。<br><a href="#/">ホームへ</a></div>`;
+  }
+ }catch(e){console.error(e);html=`<div class="card empty">読み込みに失敗しました。<br><span class="muted">${esc(jaError(e))}</span><br><button class="ghost" style="margin-top:10px" onclick="bust();render()">再読み込み</button></div>`}
+ if(my!==_seq)return;
+ const y=window.scrollY;$("#app").innerHTML=html;
+ document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("active",a.dataset.k===k));
+ $("#hUser").innerHTML=ME?`<a class="hbtn" href="#/me">${esc(ME.name)}</a>`:`<a class="hbtn" href="#/login">ログイン</a>`;
+ if(window._keep)window.scrollTo(0,y);
+}
+window.addEventListener("hashchange",()=>{window._keep=false;window.scrollTo(0,0);render()});
+(async()=>{
+ try{
+  const {data}=await sb.auth.getSession();await loadMe(data.session);
+  if(location.search.includes("code=")||location.search.includes("error"))history.replaceState(null,"",location.pathname+(location.hash||"#/"));
+ }catch(e){console.error(e)}
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==="INITIAL_SESSION")return;setTimeout(async()=>{await loadMe(s);bust();render()},0)});
+ window._keep=true;render();
+})();
+</script>
+</body>
+</html>
