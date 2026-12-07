@@ -251,7 +251,7 @@ async function vHome(){
  return `<div class="notice">宮崎市の${esc(SITE.sportName)}練習イベントを探せる無料サイトです。参加費は主催者への直接支払い（現地払い等）で、本サイトでは決済を行いません。</div>
  <div class="card"><h2>練習イベントをさがす</h2>
  <div class="chips">${AREAS.map(a=>`<div class="chip ${a===areaFilter?"active":""}" onclick="areaFilter='${a}';render()">${a}</div>`).join("")}</div>
- <div class="grid"><input id="qbox" placeholder="キーワード（例：ダブルス）" value="${esc(q)}" oninput="q=this.value;clearTimeout(window._t);window._t=setTimeout(async()=>{await render();const i=document.getElementById('qbox');if(i){i.focus();i.setSelectionRange(q.length,q.length)}},300)">
+ <div class="grid"><input id="qbox" placeholder="キーワード（例：ダブルス）" value="${esc(q)}" onchange="q=this.value;render()">
  <select onchange="levelFilter=this.value;render()">${["すべて",...LEVELS].map(l=>`<option ${l===levelFilter?"selected":""}>${l}</option>`).join("")}</select></div></div>
  ${list.length?list.map(e=>eventCard(e,D.stats[e.id],D.mine[e.id])).join(""):`<div class="card empty">${D.events.some(e=>!isPast(e))?"条件に合う練習がありません。":"まだ練習イベントが登録されていません。"}<br><a href="#/new">最初の練習を作成する</a></div>`}`;
 }
