@@ -218,7 +218,9 @@ function dedupeNames(list){const seen={};return list.map(n=>{seen[n]=(seen[n]||0
 const mapRound=r=>({at:r.created_at,courts:r.result.courts||[],rest:r.result.rest||[],repeats:r.result.repeats||0});
 const runDraw=guard(async eid=>{
  const checked=[...document.querySelectorAll(".att:checked")].map(i=>i.value);
- const guests=$("#guests").value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ const guestText=$("#guests").value;
+ localStorage.setItem("guests_"+eid,guestText);
+ const guests=guestText.split(/\n+/).map(s=>s.trim()).filter(Boolean);
  const names=dedupeNames([...checked,...guests]);
  const cc=Math.floor(+$("#pcc").value);
  if(!(cc>=1&&cc<=12))return toast("コート数は1〜12で入力してください");
@@ -226,7 +228,8 @@ const runDraw=guard(async eid=>{
  const hist=must(await sb.from("pair_rounds").select("*").eq("event_id",eid).order("created_at")).map(mapRound);
  const r=drawRound(names,cc,hist);if(!r)return toast("抽選できませんでした");
  must(await sb.from("pair_rounds").insert({event_id:eid,result:{courts:r.courts,rest:r.rest,repeats:r.repeats,courtCount:cc}}));
- render();
+ const restore=()=>{const gb=$("#guests");if(gb&&!gb.value)gb.value=guestText};
+ await render();restore();setTimeout(restore,400);
 });
 const resetRounds=guard(async eid=>{
  if(!confirm("ペア決めの履歴を消去しますか？"))return;must(await sb.from("pair_rounds").delete().eq("event_id",eid));render();
