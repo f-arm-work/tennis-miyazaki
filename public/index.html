@@ -352,7 +352,7 @@ async function vMe(tab){
  return `<div class="card"><h2>こんにちは、${esc(ME.name)}さん</h2><p class="muted">${esc(ME.email)}</p>
  <div class="grid"><div><label>表示名</label><input id="p_name" maxlength="20" value="${esc(ME.name)}"></div><div><label>レベル</label><select id="p_level">${LEVELS.map(l=>`<option ${l===ME.level?"selected":""}>${l}</option>`).join("")}</select></div></div>
  <label>よく行くエリア</label><select id="p_area">${AREAS.slice(1).map(x=>`<option ${x===ME.area?"selected":""}>${x}</option>`).join("")}</select>
- <div class="grid"><button class="primary" onclick="saveProfile()">保存</button><button class="ghost" onclick="logout()">ログアウト</button></div></div>
+ <div class="grid"><button class="primary" onclick="saveProfile()">保存</button><button class="ghost" onclick="logout()">ログアウト</button></div><p style="margin-top:14px"><button class="danger small" onclick="deleteAccount()">退会する</button></p></div>
  <div class="tabs"><a href="#/me" class="${tab==="up"?"active":""}">参加予定 ${up.length}</a><a href="#/me/host" class="${tab==="host"?"active":""}">主催 ${hosted.length}</a><a href="#/me/past" class="${tab==="past"?"active":""}">過去 ${past.length}</a></div>
  ${cards.length?cards.join(""):`<div class="card empty">${tab==="host"?"主催イベントはありません。<br><a href='#/new'>作成する</a>":"該当するイベントはありません。<br><a href='#/'>練習を探す</a>"}</div>`}`;
 }
