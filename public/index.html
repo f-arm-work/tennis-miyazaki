@@ -194,6 +194,12 @@ const saveEvent=guard(async editId=>{
  if(editId){must(await sb.rpc("update_event",{p_event_id:editId,...args}));bust();toast("更新しました");location.hash="#/event/"+editId}
  else{const id=must(await sb.rpc("create_event",{p_sport:SITE.sportId,...args}));bust();toast("イベントを作成しました");location.hash="#/event/"+id}
 });
+   const deleteAccount=guard(async()=>{
+ if(!confirm("退会すると、あなたの参加申込・主催したイベントなどが削除され、元に戻せません。退会しますか？"))return;
+ if(prompt("確認のため「退会」と入力してください")!=="退会")return toast("退会を中止しました");
+ must(await sb.rpc("delete_my_account"));
+ await sb.auth.signOut();bust();toast("退会しました");location.hash="#/";
+});
 const sendContact=guard(async()=>{
  const n=$("#c_name").value.trim(),m=$("#c_mail").value.trim(),b=$("#c_body").value.trim();
  if(!n||!m||!b)return toast("すべての項目を入力してください");
