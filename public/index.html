@@ -460,7 +460,16 @@ window.addEventListener("hashchange",()=>{window._keep=false;window.scrollTo(0,0
  }catch(e){console.error(e)}
   sb.auth.onAuthStateChange((ev,s)=>{
  if(ev==="PASSWORD_RECOVERY"){setTimeout(async()=>{await loadMe(s);location.hash="#/reset";render()},0);return}
- if(ev==="INITIAL_SESSION")return;setTimeout(async()=>{await loadMe(s);bust();render()},0)});
+ if(ev==="INITIAL_SESSION")return;setTimeout(async()=>{
+ sb.auth.onAuthStateChange((ev,s)=>{
+  if(ev==="PASSWORD_RECOVERY"){setTimeout(async()=>{await loadMe(s);location.hash="#/reset";render()},0);return}
+  if(ev==="INITIAL_SESSION")return;
+  setTimeout(async()=>{await loadMe(s);bust();render()},0)
+ });
+ try{
+  const {data}=await sb.auth.getSession();await loadMe(data.session);
+  if(location.search.includes("code=")||location.search.includes("error"))history.replaceState(null,"",location.pathname+(location.hash||"#/"));
+ }catch(e){console.error(e)}
  window._keep=true;render();
 })();
 </script>
