@@ -147,6 +147,7 @@ const doForgot=guard(async()=>{
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return toast("メールアドレスの形式が正しくありません");
  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
  if(error)throw error;
+ localStorage.setItem("pw_reset_at",String(Date.now()));
  $("#app").innerHTML=`<div class="card"><h2>メールを送信しました</h2><div class="notice ok">${esc(email)} 宛に、パスワード再設定用のメールを送りました（登録されているアドレスの場合）。メール内のリンクを開いてください。</div><p class="muted">届かない場合は迷惑メールフォルダもご確認ください。</p><a class="btn primary wide" href="#/login">ログイン画面へ</a></div>`;
 });
 const doReset=guard(async()=>{
@@ -454,13 +455,16 @@ async function render(){
 }
 window.addEventListener("hashchange",()=>{window._keep=false;window.scrollTo(0,0);render()});
 (async()=>{
+ const at=+localStorage.getItem("pw_reset_at")||0;
+ const recovering=location.search.includes("code=")&&(Date.now()-at<3600000);
  sb.auth.onAuthStateChange((ev,s)=>{
-  if(ev==="PASSWORD_RECOVERY"){setTimeout(async()=>{await loadMe(s);location.hash="#/reset";render()},0);return}
+  if(ev==="PASSWORD_RECOVERY"){localStorage.removeItem("pw_reset_at");setTimeout(async()=>{await loadMe(s);location.hash="#/reset";render()},0);return}
   if(ev==="INITIAL_SESSION")return;
   setTimeout(async()=>{await loadMe(s);bust();render()},0)
  });
  try{
   const {data}=await sb.auth.getSession();await loadMe(data.session);
+  if(recovering&&ME){localStorage.removeItem("pw_reset_at");location.hash="#/reset"}
   if(location.search.includes("code=")||location.search.includes("error"))history.replaceState(null,"",location.pathname+(location.hash||"#/"));
  }catch(e){console.error(e)}
  window._keep=true;render();
