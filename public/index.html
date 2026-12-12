@@ -66,7 +66,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px 14px 110
 const SUPABASE_URL="https://jdghheevgqhtwaatmoeb.supabase.co";
 const SUPABASE_KEY="sb_publishable_xDCtgm6C_N4J2HakwA8PoQ_S3KKUXgR";
 const SITE={
- sportId:"tennis",              // schema.sql の sports.id と一致させる
+ sportId:"tennis",
  sportName:"テニス",
  name:"Tennis Match Miyazaki",
  operator:"f-arm",email:"fumi1973arm@icloud.com",updated:"2026年12月10日"
@@ -157,7 +157,7 @@ const doReset=guard(async()=>{
  if(error)throw error;
  toast("パスワードを変更しました");location.hash="#/me";
 });
-   const saveProfile=guard(async()=>{
+const saveProfile=guard(async()=>{
  const name=$("#p_name").value.trim();if(!name||name.length>20)return toast("表示名は1〜20文字で入力してください");
  must(await sb.from("profiles").update({display_name:name}).eq("user_id",ME.id));
  must(await sb.from("sport_profiles").upsert({user_id:ME.id,sport_id:SITE.sportId,level:$("#p_level").value,area:$("#p_area").value}));
@@ -209,7 +209,7 @@ const saveEvent=guard(async editId=>{
  if(editId){must(await sb.rpc("update_event",{p_event_id:editId,...args}));bust();toast("更新しました");location.hash="#/event/"+editId}
  else{const id=must(await sb.rpc("create_event",{p_sport:SITE.sportId,...args}));bust();toast("イベントを作成しました");location.hash="#/event/"+id}
 });
-   const deleteAccount=guard(async()=>{
+const deleteAccount=guard(async()=>{
  if(!confirm("退会すると、あなたの参加申込・主催したイベントなどが削除され、元に戻せません。退会しますか？"))return;
  if(prompt("確認のため「退会」と入力してください")!=="退会")return toast("退会を中止しました");
  must(await sb.rpc("delete_my_account"));
@@ -376,7 +376,7 @@ function vLogin(msg){
  <label>メールアドレス</label><input id="l_email" type="email" autocomplete="email"><label>パスワード</label><input id="l_pw" type="password" autocomplete="current-password">
  <button class="primary wide" onclick="doLogin()">ログイン</button><p style="margin-top:12px" class="muted">アカウントをお持ちでない方は <a href="#/register">新規登録</a><br><a href="#/forgot">パスワードをお忘れの方</a></p></div>`;
 }
-   function vForgot(){
+function vForgot(){
  return `<div class="card"><h2>パスワードの再設定</h2><p class="muted">登録したメールアドレスを入力してください。再設定用のリンクをお送りします。</p>
  <label>メールアドレス</label><input id="fg_email" type="email" autocomplete="email">
  <button class="primary wide" onclick="doForgot()">再設定メールを送る</button>
@@ -454,13 +454,15 @@ async function render(){
 }
 window.addEventListener("hashchange",()=>{window._keep=false;window.scrollTo(0,0);render()});
 (async()=>{
+ sb.auth.onAuthStateChange((ev,s)=>{
+  if(ev==="PASSWORD_RECOVERY"){setTimeout(async()=>{await loadMe(s);location.hash="#/reset";render()},0);return}
+  if(ev==="INITIAL_SESSION")return;
+  setTimeout(async()=>{await loadMe(s);bust();render()},0)
+ });
  try{
   const {data}=await sb.auth.getSession();await loadMe(data.session);
   if(location.search.includes("code=")||location.search.includes("error"))history.replaceState(null,"",location.pathname+(location.hash||"#/"));
  }catch(e){console.error(e)}
-  sb.auth.onAuthStateChange((ev,s)=>{
- if(ev==="PASSWORD_RECOVERY"){setTimeout(async()=>{await loadMe(s);location.hash="#/reset";render()},0);return}
- if(ev==="INITIAL_SESSION")return;setTimeout(async()=>{await loadMe(s);bust();render()},0)});
  window._keep=true;render();
 })();
 </script>
