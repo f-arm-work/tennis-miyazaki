@@ -464,6 +464,10 @@ window.addEventListener("hashchange",()=>{window._keep=false;window.scrollTo(0,0
  });
  try{
   let recovered=false;
+  if(tokenHash&&(otpType==="email"||otpType==="signup")){
+   const {error}=await sb.auth.verifyOtp({token_hash:tokenHash,type:"email"});
+   if(error)toast("確認リンクが無効か、有効期限が切れています");else toast("メールアドレスを確認しました");
+  }
   if(tokenHash&&otpType==="recovery"){
    const {error}=await sb.auth.verifyOtp({token_hash:tokenHash,type:"recovery"});
    if(error)toast("リンクが無効か、有効期限が切れています。もう一度メールを送ってください");else recovered=true;
