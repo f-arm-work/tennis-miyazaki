@@ -455,17 +455,22 @@ async function render(){
 }
 window.addEventListener("hashchange",()=>{window._keep=false;window.scrollTo(0,0);render()});
 (async()=>{
- const at=+localStorage.getItem("pw_reset_at")||0;
- const recovering=location.search.includes("code=")&&(Date.now()-at<3600000);
+ const qs=new URLSearchParams(location.search);
+ const tokenHash=qs.get("token_hash"),otpType=qs.get("type");
  sb.auth.onAuthStateChange((ev,s)=>{
-  if(ev==="PASSWORD_RECOVERY"){localStorage.removeItem("pw_reset_at");setTimeout(async()=>{await loadMe(s);location.hash="#/reset";render()},0);return}
+  if(ev==="PASSWORD_RECOVERY"){setTimeout(async()=>{await loadMe(s);location.hash="#/reset";render()},0);return}
   if(ev==="INITIAL_SESSION")return;
   setTimeout(async()=>{await loadMe(s);bust();render()},0)
  });
  try{
+  let recovered=false;
+  if(tokenHash&&otpType==="recovery"){
+   const {error}=await sb.auth.verifyOtp({token_hash:tokenHash,type:"recovery"});
+   if(error)toast("リンクが無効か、有効期限が切れています。もう一度メールを送ってください");else recovered=true;
+  }
   const {data}=await sb.auth.getSession();await loadMe(data.session);
-  if(recovering&&ME){localStorage.removeItem("pw_reset_at");location.hash="#/reset"}
-  if(location.search.includes("code=")||location.search.includes("error"))history.replaceState(null,"",location.pathname+(location.hash||"#/"));
+  if(recovered&&ME)location.hash="#/reset";
+  if(location.search)history.replaceState(null,"",location.pathname+(location.hash||"#/"));
  }catch(e){console.error(e)}
  window._keep=true;render();
 })();
