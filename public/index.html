@@ -75,11 +75,21 @@ const SITE={
 const COURTS=[
 {id:"c1",name:"宮崎県総合運動公園テニスコート（ひなた TENNIS PARK MIYAZAKI）",area:"宮崎市",addr:"宮崎市大字熊野1443-12",note:"ハード24面（インドア6面）・照明あり"},
 {id:"c2",name:"生目の杜運動公園テニスコート",area:"宮崎市",addr:"宮崎市大字跡江4461-1",note:"オムニ16面・照明あり"},
-{id:"c3",name:"宮崎中央公園テニスコート",area:"宮崎市",addr:"宮崎市宮崎駅東1丁目2-7",note:"人工芝・駅近"},
+{id:"c3",name:"宮崎中央公園テニスコート",area:"宮崎市",addr:"宮崎市宮崎駅東1丁目2-1",note:"人工芝・駅近"},
+{id:"c7",name:"萩の台公園テニスコート",area:"宮崎市",addr:"宮崎市広原7150",note:"3面"},
+{id:"c8",name:"国際海浜エントランスプラザテニスコート",area:"宮崎市",addr:"宮崎市山崎町浜山414-1",note:""},
+{id:"c9",name:"生目台テニスコート",area:"宮崎市",addr:"宮崎市生目台東4丁目",note:"2面"},
 {id:"c4",name:"清武総合運動公園テニスコート",area:"清武町",addr:"宮崎市清武町",note:"砂入り人工芝12面（屋根付き3面）・照明あり"},
 {id:"c5",name:"久峰総合公園テニスコート",area:"佐土原町",addr:"宮崎市佐土原町下那珂13754",note:"人工芝・照明あり"},
-{id:"c6",name:"田野運動公園テニスコート",area:"田野町",addr:"宮崎市田野町甲2487",note:"砂入り人工芝2面・クレー2面"}];
-const AREAS=["すべて","宮崎市","清武町","佐土原町","田野町"];
+{id:"c6",name:"田野運動公園テニスコート",area:"田野町",addr:"宮崎市田野町甲2487",note:"砂入り人工芝2面・クレー2面"},
+{id:"c10",name:"サンスポーツランド高岡テニスコート",area:"高岡町",addr:"宮崎市高岡町",note:""},
+{id:"c11",name:"国富町運動公園テニスコート",area:"国富町",addr:"国富町大字本庄4884-1",note:"オムニ2面・照明あり"},
+{id:"c12",name:"法華嶽公園テニスコート",area:"国富町",addr:"国富町",note:"4面"},
+{id:"c13",name:"新富スポーツランド テニスコート",area:"新富町",addr:"新富町",note:"オムニ6面・照明あり（民営）"},
+{id:"c14",name:"新田テニス場",area:"新富町",addr:"新富町",note:"オムニ5面"},
+{id:"c15",name:"日向サンパーク テニスコート",area:"日向市",addr:"日向市大字財光寺1942",note:"オムニ6面"},
+{id:"c16",name:"都城運動公園テニスコート",area:"都城市",addr:"都城市",note:"砂入り人工芝16面"}];
+const AREAS=["すべて","宮崎市","清武町","佐土原町","田野町","高岡町","国富町","新富町","日向市","都城市"];
 const LEVELS=["初心者","初級","中級","上級","レベル不問"];
 /* ===================================================================== */
 const DAY=["日","月","火","水","木","金","土"];
@@ -91,7 +101,11 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const fmtDate=d=>{const x=new Date(d+"T00:00:00");return `${x.getMonth()+1}/${x.getDate()}(${DAY[x.getDay()]})`};
 const startOf=e=>new Date(`${e.date}T${e.time}:00+09:00`);
 const isPast=e=>startOf(e)<new Date();
-const courtById=id=>COURTS.find(c=>c.id===id)||COURTS[0];
+const OTHER={id:"other",name:"その他のコート",area:"その他",addr:"",note:""};
+const courtById=id=>id==="other"?OTHER:(COURTS.find(c=>c.id===id)||COURTS[0]);
+const courtLabel=e=>e.courtId==="other"&&e.courtOther?e.courtOther:courtById(e.courtId).name;
+const feeText=(e,n)=>{if(e.feeType==="split"){const k=Math.max(n||0,1);return `割り勘 約¥${Math.ceil(e.feeTotal/k).toLocaleString()}／人（総額¥${e.feeTotal.toLocaleString()}÷${k}名）`}return e.fee?`参加費 ¥${e.fee}`:"参加費無料"};
+function toggleForm(){const c=$("#f_court").value==="other",t=$("#f_ftype").value;$("#f_other_box").style.display=c?"block":"none";$("#f_fixed_box").style.display=t==="fixed"?"block":"none";$("#f_split_box").style.display=t==="split"?"block":"none"}
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 const guard=f=>async(...a)=>{try{return await f(...a)}catch(e){console.error(e);toast(jaError(e))}};
 function jaError(e){
@@ -105,7 +119,7 @@ function jaError(e){
 }
 function randomInt(max){const limit=Math.floor(0xffffffff/max)*max;const b=new Uint32Array(1);do{crypto.getRandomValues(b)}while(b[0]>=limit);return b[0]%max}
 function shuffleFair(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-const mapEv=r=>({id:r.id,hostId:r.host_id,title:r.title,date:r.event_date,time:String(r.start_time).slice(0,5),endTime:r.end_time?String(r.end_time).slice(0,5):"",courtId:r.court_id,courtCount:r.court_count,level:r.level,capacity:r.capacity,fee:r.fee,note:r.note||"",hostName:r.profiles?.display_name||""});
+const mapEv=r=>({id:r.id,hostId:r.host_id,title:r.title,date:r.event_date,time:String(r.start_time).slice(0,5),endTime:r.end_time?String(r.end_time).slice(0,5):"",courtId:r.court_id,courtCount:r.court_count,level:r.level,capacity:r.capacity,fee:r.fee,note:r.note||"",hostName:r.profiles?.display_name||"",courtOther:r.court_other||"",courtNumbers:r.court_numbers||"",feeType:r.fee_type||"fixed",feeTotal:r.fee_total||0,circle:r.circle_name||""});
 const must=r=>{if(r.error)throw r.error;return r.data};
 const sportLevel=p=>(p?.sport_profiles||[]).find(s=>s.sport_id===SITE.sportId)?.level||"";
 /* ========= 認証 ========= */
@@ -200,14 +214,16 @@ const deleteEvent=guard(async eid=>{
 });
 const saveEvent=guard(async editId=>{
  if(!need())return;const g=id=>$(id).value;
- const ev={title:g("#f_title").trim(),date:g("#f_date"),time:g("#f_time"),endTime:g("#f_end"),courtId:g("#f_court"),courtCount:+g("#f_cc"),level:g("#f_level"),capacity:+g("#f_cap"),fee:+g("#f_fee"),note:g("#f_note").trim(),contact:g("#f_contact").trim()};
+ const ev={title:g("#f_title").trim(),date:g("#f_date"),time:g("#f_time"),endTime:g("#f_end"),courtId:g("#f_court"),courtOther:g("#f_cother").trim(),courtNumbers:g("#f_cnum").trim(),courtCount:+g("#f_cc"),level:g("#f_level"),capacity:+g("#f_cap"),feeType:g("#f_ftype"),fee:+g("#f_fee"),feeTotal:+g("#f_ftotal"),circle:g("#f_circle").trim(),note:g("#f_note").trim(),contact:g("#f_contact").trim()};
  if(!ev.title)return toast("タイトルを入力してください");
  if(!ev.date||!ev.time)return toast("日付と開始時刻を入力してください");
  if(ev.endTime&&ev.endTime<=ev.time)return toast("終了時刻は開始時刻より後にしてください");
  if(!(ev.capacity>=2&&ev.capacity<=48))return toast("募集人数は2〜48人で入力してください");
  if(!(ev.courtCount>=1&&ev.courtCount<=12))return toast("コート数は1〜12で入力してください");
- if(!(ev.fee>=0&&ev.fee<=100000))return toast("参加費が正しくありません");
- const args={p_title:ev.title,p_date:ev.date,p_start:ev.time,p_end:ev.endTime||null,p_court:ev.courtId,p_court_count:ev.courtCount,p_level:ev.level,p_capacity:ev.capacity,p_fee:ev.fee,p_note:ev.note,p_contact:ev.contact};
+ if(ev.courtId==="other"&&!ev.courtOther)return toast("コート名を入力してください");
+ if(ev.feeType==="fixed"&&!(ev.fee>=0&&ev.fee<=100000))return toast("参加費が正しくありません");
+ if(ev.feeType==="split"&&!(ev.feeTotal>0&&ev.feeTotal<=1000000))return toast("割り勘の総額を入力してください");
+ const args={p_title:ev.title,p_date:ev.date,p_start:ev.time,p_end:ev.endTime||null,p_court:ev.courtId,p_court_count:ev.courtCount,p_level:ev.level,p_capacity:ev.capacity,p_fee:ev.feeType==="fixed"?ev.fee:0,p_note:ev.note,p_contact:ev.contact,p_court_other:ev.courtOther,p_court_numbers:ev.courtNumbers,p_fee_type:ev.feeType,p_fee_total:ev.feeType==="split"?ev.feeTotal:null,p_circle:ev.circle};
  if(editId){must(await sb.rpc("update_event",{p_event_id:editId,...args}));bust();toast("更新しました");location.hash="#/event/"+editId}
  else{const id=must(await sb.rpc("create_event",{p_sport:SITE.sportId,...args}));bust();toast("イベントを作成しました");location.hash="#/event/"+id}
 });
@@ -268,12 +284,12 @@ function eventCard(e,s,mineSt){
  s=s||{joined:0,waitlist:0};const j=s.joined,w=s.waitlist,c=courtById(e.courtId),pct=Math.min(100,Math.round(j/e.capacity*100));
  const st=mineSt?(mineSt==="joined"?`<span class="badge blue">参加予定</span>`:`<span class="badge amber">キャンセル待ち</span>`):(j>=e.capacity?`<span class="badge red">満員</span>`:"");
  return `<a class="card event" href="#/event/${e.id}"><div class="top"><div><div class="date">${fmtDate(e.date)} ${esc(e.time)}${e.endTime?"〜"+esc(e.endTime):""}</div><h3>${esc(e.title)}</h3></div><div>${st}<span class="badge">${esc(e.level)}</span></div></div>
- <div class="muted">📍 ${esc(c.name)}</div><div class="progress"><span style="width:${pct}%"></span></div><div class="muted">${j}/${e.capacity}名${w?`（待ち${w}名）`:""}・${e.fee?`参加費 ¥${e.fee}`:"参加費無料"}</div></a>`;
+ <div class="muted">📍 ${esc(courtLabel(e))}${e.courtNumbers?（${esc(e.courtNumbers)}）:""}</div><div class="progress"><span style="width:${pct}%"></span></div><div class="muted">${j}/${e.capacity}名${w?`（待ち${w}名）`:""}・${esc(feeText(e,j))}</div></a>`;
 }
 async function vHome(){
  const D=await homeData();
  const list=D.events.filter(e=>!isPast(e)).filter(e=>areaFilter==="すべて"||courtById(e.courtId).area===areaFilter).filter(e=>levelFilter==="すべて"||e.level===levelFilter)
-  .filter(e=>!q||(e.title+e.note+courtById(e.courtId).name).toLowerCase().includes(q.toLowerCase()));
+  .filter(e=>!q||(e.title+e.note+courtLabel(e)+e.circle).toLowerCase().includes(q.toLowerCase()));
  return `<div class="notice">宮崎市の${esc(SITE.sportName)}練習イベントを探せる無料サイトです。参加費は主催者への直接支払い（現地払い等）で、本サイトでは決済を行いません。</div>
  <div class="card"><h2>練習イベントをさがす</h2>
  <div class="chips">${AREAS.map(a=>`<div class="chip ${a===areaFilter?"active":""}" onclick="areaFilter='${a}';render()">${a}</div>`).join("")}</div>
@@ -308,12 +324,13 @@ async function vEvent(id){
  const waits=ME&&W.length?(isHost?`<h3>キャンセル待ち（${W.length}）</h3>`+W.map(x=>`<div class="row"><div class="person"><div class="avatar">${esc(x.name[0])}</div>${esc(x.name)}</div><div><button class="primary small" onclick="approveWait('${x.id}')">参加にする</button> <button class="danger small" onclick="removeEntry('${x.id}')">削除</button></div></div>`).join(""):`<p class="muted">キャンセル待ち ${W.length}名</p>`):"";
  const last=rounds[rounds.length-1];
  return `<div class="card"><a href="#/" class="muted">← 一覧へ戻る</a><h2 style="margin-top:8px">${esc(e.title)}</h2>
- <div><span class="badge">${esc(e.level)}</span><span class="badge blue">${e.fee?`参加費 ¥${e.fee}（現地払い等）`:"参加費無料"}</span><span class="badge gray">${cj}/${e.capacity}名</span></div>
+ <div><span class="badge">${esc(e.level)}</span><span class="badge blue">${esc(feeText(e,cj))}</span><span class="badge gray">${cj}/${e.capacity}名</span></div>
  <h3>📅 日時</h3><p>${fmtDate(e.date)} ${esc(e.time)}${e.endTime?"〜"+esc(e.endTime):""}</p>
- <h3>📍 コート</h3><p><b>${esc(courtById(e.courtId).name)}</b><br><span class="muted">${esc(courtById(e.courtId).addr)}・${esc(courtById(e.courtId).note)}<br>予定コート数：${e.courtCount}面</span></p>
- <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(courtById(e.courtId).name)}" target="_blank" rel="noopener">地図で開く</a></p>
+  <h3>📍 コート</h3><p><b>${esc(courtLabel(e))}</b>${e.courtNumbers?`<br>コート番号：<b>${esc(e.courtNumbers)}</b>`:""}<br><span class="muted">${[courtById(e.courtId).addr,courtById(e.courtId).note].filter(Boolean).map(esc).join("・")}${courtById(e.courtId).addr||courtById(e.courtId).note?"<br>":""}予定コート数：${e.courtCount}面</span></p>
+ <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(courtLabel(e))}" target="_blank" rel="noopener">地図で開く</a></p>
  <h3>📝 内容</h3><p>${esc(e.note||"—").replace(/\n/g,"<br>")}</p>
- <h3>🙋 主催者</h3><p>${ME?esc(e.hostName||"—"):"ログインすると表示されます"}</p>
+  <h3>🙋 主催者</h3><p>${ME?esc(e.hostName||"—"):"ログインすると表示されます"}${e.circle?`<br>所属サークル：${esc(e.circle)}`:""}</p>
+ <h3>💴 参加費</h3><p>${esc(feeText(e,cj))}${e.feeType==="split"?`<br><span class="muted">※参加人数で割った目安です。実際の金額は主催者の案内に従ってください。</span>`:""}</p>
  <h3>📨 連絡方法</h3>${canSee?`<p>${esc(contact?.contact||"主催者からの連絡をお待ちください。").replace(/\n/g,"<br>")}</p>`:`<p class="muted">参加が確定すると表示されます。</p>`}
  <div class="progress"><span style="width:${Math.min(100,cj/e.capacity*100)}%"></span></div><p class="muted">残り${Math.max(0,e.capacity-cj)}名</p>${action}</div>
  <div class="card"><h2>参加者（${cj}）</h2>${ME?(parts||`<p class="muted">まだ参加者がいません</p>`):`<p class="muted">参加者の名前はログインすると表示されます。</p>`}${waits}</div>
@@ -321,7 +338,7 @@ async function vEvent(id){
 }
 async function vForm(editId){
  if(!ME)return vLogin("イベント作成にはログインが必要です");
- let e={title:"",date:"",time:"09:00",endTime:"11:00",courtId:"c2",courtCount:2,level:"初級",capacity:8,fee:0,note:"",contact:""};
+  let e={title:"",date:"",time:"09:00",endTime:"11:00",courtId:"c2",courtCount:2,level:"初級",capacity:8,fee:0,note:"",contact:"",courtOther:"",courtNumbers:"",feeType:"fixed",feeTotal:0,circle:""};
  if(editId){
   const r=must(await sb.from("events").select("*").eq("id",editId).maybeSingle());
   if(!r||r.host_id!==ME.id)return `<div class="card empty">編集権限がありません。</div>`;
@@ -332,9 +349,14 @@ async function vForm(editId){
  <label>タイトル</label><input id="f_title" maxlength="60" value="${esc(e.title)}" placeholder="例：日曜朝のダブルス練習">
  <div class="grid"><div><label>日付</label><input id="f_date" type="date" min="${ymd(new Date())}" value="${esc(e.date)}"></div><div><label>開始</label><input id="f_time" type="time" value="${esc(e.time)}"></div></div>
  <div class="grid"><div><label>終了</label><input id="f_end" type="time" value="${esc(e.endTime)}"></div><div><label>予定コート数</label><input id="f_cc" type="number" min="1" max="12" value="${e.courtCount}"></div></div>
- <label>コート</label><select id="f_court">${COURTS.map(c=>`<option value="${c.id}" ${c.id===e.courtId?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
+  <label>コート</label><select id="f_court" onchange="toggleForm()">${COURTS.map(c=>`<option value="${c.id}" ${c.id===e.courtId?"selected":""}>${esc(c.name)}（${esc(c.area)}）</option>`).join("")}<option value="other" ${e.courtId==="other"?"selected":""}>その他（名前を入力）</option></select>
+ <div id="f_other_box" style="display:${e.courtId==="other"?"block":"none"}"><label>コート名（自由入力）</label><input id="f_cother" maxlength="60" value="${esc(e.courtOther)}" placeholder="例：○○公園テニスコート"></div>
+ <label>コート番号（決まっていれば・任意）</label><input id="f_cnum" maxlength="40" value="${esc(e.courtNumbers)}" placeholder="例：A・B面、3・4番コート">
  <div class="grid"><div><label>レベル</label><select id="f_level">${LEVELS.map(l=>`<option ${l===e.level?"selected":""}>${l}</option>`).join("")}</select></div><div><label>募集人数（主催者含む）</label><input id="f_cap" type="number" min="2" max="48" value="${e.capacity}"></div></div>
- <label>参加費（円・現地払い等。本サイトでは決済しません）</label><input id="f_fee" type="number" min="0" step="100" value="${e.fee}">
+  <label>参加費の種類（現地払い等。本サイトでは決済しません）</label><select id="f_ftype" onchange="toggleForm()"><option value="free" ${e.feeType==="free"?"selected":""}>無料</option><option value="fixed" ${e.feeType==="fixed"?"selected":""}>固定額（1人いくら）</option><option value="split" ${e.feeType==="split"?"selected":""}>割り勘（総額を参加人数で割る）</option></select>
+ <div id="f_fixed_box" style="display:${e.feeType==="fixed"?"block":"none"}"><label>1人あたりの参加費（円）</label><input id="f_fee" type="number" min="0" step="100" value="${e.fee}"></div>
+ <div id="f_split_box" style="display:${e.feeType==="split"?"block":"none"}"><label>費用の総額（円・コート代など）</label><input id="f_ftotal" type="number" min="0" step="100" value="${e.feeTotal}"><p class="muted">画面には、参加人数で割った金額が、目安として表示されます。</p></div>
+ <label>主催者の所属サークル（任意）</label><input id="f_circle" maxlength="40" value="${esc(e.circle)}" placeholder="例：宮崎テニスクラブ">
  <label>内容・持ち物</label><textarea id="f_note" rows="3" maxlength="500">${esc(e.note)}</textarea>
  <label>連絡方法（参加確定者にのみ表示）</label><textarea id="f_contact" rows="2" maxlength="300" placeholder="例：LINEグループのURL、当日の集合場所など">${esc(e.contact)}</textarea>
  <p class="muted">コート利用料や予約は主催者ご自身で行ってください。個人情報（電話番号等）の掲載は必要最小限にしてください。</p>
@@ -400,7 +422,7 @@ function vRegister(){
  <button class="primary wide" onclick="doRegister()">登録する</button><p class="muted" style="margin-top:12px">登録済みの方は <a href="#/login">ログイン</a></p></div>`;
 }
 function vCourts(){
- return `<div class="card"><h2>宮崎市内のテニスコート</h2><table><tr><th>コート</th><th>エリア</th><th>特徴</th></tr>${COURTS.map(c=>`<tr><td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.addr)}</span></td><td>${esc(c.area)}</td><td>${esc(c.note)}</td></tr>`).join("")}</table>
+ return `<div class="card"><h2>宮崎市周辺のテニスコート</h2><table><tr><th>コート</th><th>エリア</th><th>特徴</th></tr>${COURTS.map(c=>`<tr><td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.addr)}</span></td><td>${esc(c.area)}</td><td>${esc(c.note)}</td></tr>`).join("")}</table>
  <p class="muted" style="margin-top:10px">※料金・面数・利用条件は変更される場合があります。予約・利用方法は<a href="https://www.city.miyazaki.miyazaki.jp/institution/type/sport/" target="_blank" rel="noopener">宮崎市の公式ページ</a>や各施設でご確認ください。</p></div>`;
 }
 function vContact(){
