@@ -49,7 +49,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px 14px 110
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header><a class="logo" href="#/">🎾</a><h1><a href="#/">ナカマッチ <span style="font-size:12px;font-weight:600;opacity:.9">テニス・宮崎</span></a></h1><span id="hUser"></span></header>
+<header><a class="logo" id="logo" href="#/">🎾</a><h1><a href="#/">ナカマッチ <span style="font-size:12px;font-weight:600;opacity:.9">テニス・宮崎</span></a></h1><span id="hUser"></span></header>
 <main id="app"><div class="card empty">読み込み中…</div></main>
 <footer><a href="#/courts">コート情報</a><a href="#/terms">利用規約</a><a href="#/privacy">プライバシーポリシー</a><a href="#/contact">お問い合わせ</a><br>© 2026 f-arm</footer>
 <nav>
@@ -68,6 +68,7 @@ const SUPABASE_KEY="sb_publishable_xDCtgm6C_N4J2HakwA8PoQ_S3KKUXgR";
 const SITE={
  sportId:"tennis",
  sportName:"テニス",
+ icon:"🎾",
  name:"ナカマッチ",
  operator:"f-arm",email:"fumi1973arm@icloud.com",updated:"2026年12月10日"
 };
@@ -456,6 +457,7 @@ async function render(){
 window.addEventListener("hashchange",()=>{window._keep=false;window.scrollTo(0,0);render()});
 (async()=>{
  const qs=new URLSearchParams(location.search);
+ $("#logo").textContent=SITE.icon;
  const tokenHash=qs.get("token_hash"),otpType=qs.get("type");
  sb.auth.onAuthStateChange((ev,s)=>{
   if(ev==="PASSWORD_RECOVERY"){setTimeout(async()=>{await loadMe(s);location.hash="#/reset";render()},0);return}
