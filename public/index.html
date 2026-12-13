@@ -57,6 +57,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px 14px 110
 <a href="#/new" data-k="new"><span>➕</span>作成</a>
 <a href="#/me" data-k="me"><span>📋</span>マイページ</a>
 <a href="#/courts" data-k="courts"><span>📍</span>コート</a>
+<a href="#/circles" data-k="circles"><span>👥</span>サークル</a>
 </nav>
 <script>
 "use strict";
@@ -447,6 +448,68 @@ function vPrivacy(){return `<div class="card legal"><h2>プライバシーポリ
 <h3>6. 退会とデータの取扱い</h3><p>マイページの「退会する」から、いつでも退会できます。退会すると、プロフィール、イベントの参加申込、主催したイベント、ペア決めの履歴が削除され、元に戻せません。開催予定のイベントを主催している場合は、先にイベントを削除してください。お問い合わせフォームで送信された内容は、対応の記録として、退会後も保管することがあります。</p>
 <h3>7. 開示・訂正・削除</h3><p>ご本人からの請求があった場合、合理的な範囲で対応します。お問い合わせフォームまたは ${esc(SITE.email)} までご連絡ください。</p>
 <h3>8. 運営者</h3><p>${esc(SITE.operator)}（連絡先：${esc(SITE.email)}）</p></div>`}
+/* ========= サークル ========= */
+const mapCi=r=>({id:r.id,ownerId:r.owner_id,name:r.name,area:r.area,place:r.place||"",schedule:r.schedule||"",level:r.level,desc:r.description||"",recruiting:r.recruiting});
+const circleCard=c=>`<a class="card event" href="#/circle/${c.id}"><div class="top"><div><h3>${esc(c.name)}</h3></div><div>${c.recruiting?`<span class="badge">メンバー募集中</span>`:`<span class="badge gray">募集停止中</span>`}<span class="badge">${esc(c.level)}</span></div></div><div class="muted">📍 ${esc(c.area)}${c.place?"・"+esc(c.place):""}</div>${c.schedule?`<div class="muted">🗓 ${esc(c.schedule)}</div>`:""}</a>`;
+async function vCircles(){
+ const rows=must(await sb.from("circles").select("*").eq("sport_id",SITE.sportId).order("created_at",{ascending:false})).map(mapCi);
+ return `<div class="card"><h2>サークル</h2><p class="muted">宮崎の${esc(SITE.sportName)}サークルを探せます。サークルの登録は無料です。</p><a class="btn primary wide" href="#/newcircle">サークルを登録する</a></div>${rows.length?rows.map(circleCard).join(""):`<div class="card empty">まだサークルが登録されていません。</div>`}`;
+}
+async function vCircle(id){
+ const r=must(await sb.from("circles").select("*").eq("id",id).eq("sport_id",SITE.sportId).maybeSingle());
+ if(!r)return `<div class="card empty">サークルが見つかりません。<br><a href="#/circles">一覧へ戻る</a></div>`;
+ const c=mapCi(r),isOwner=!!(ME&&ME.id===c.ownerId);
+ const since=ymd(new Date(Date.now()-86400000));
+ const [a,b]=await Promise.all([
+  sb.from("events").select("*").eq("sport_id",SITE.sportId).eq("host_id",c.ownerId).eq("circle_name",c.name).gte("event_date",since).order("event_date").order("start_time"),
+  sb.from("event_stats").select("*").eq("sport_id",SITE.sportId)]);
+ const evs=must(a).map(mapEv).filter(e=>!isPast(e)),stats={};must(b).forEach(s=>stats[s.event_id]=s);
+ return `<div class="card"><a href="#/circles" class="muted">← サークル一覧へ</a><h2 style="margin-top:8px">${esc(c.name)}</h2>
+ <div>${c.recruiting?`<span class="badge">メンバー募集中</span>`:`<span class="badge gray">募集停止中</span>`}<span class="badge">${esc(c.level)}</span></div>
+ <h3>📍 活動エリア・場所</h3><p>${esc(c.area)}${c.place?"・"+esc(c.place):""}</p>
+ ${c.schedule?`<h3>🗓 活動日時</h3><p>${esc(c.schedule)}</p>`:""}
+ <h3>📝 紹介</h3><p>${esc(c.desc||"—").replace(/\n/g,"<br>")}</p>
+ ${isOwner?`<div class="grid"><a class="btn ghost" href="#/editcircle/${c.id}">編集</a><button class="danger" onclick="deleteCircle('${c.id}')">削除</button></div>`:""}</div>
+ <h2 style="margin:18px 2px 8px">開催予定のイベント</h2>
+ ${evs.length?evs.map(e=>eventCard(e,stats[e.id],null)).join(""):`<div class="card empty">開催予定のイベントはありません。</div>`}`;
+}
+async function vCircleForm(editId){
+ if(!ME)return vLogin("サークルの登録にはログインが必要です");
+ let c={name:"",area:AREAS[1],place:"",schedule:"",level:"レベル不問",desc:"",recruiting:true};
+ if(editId){
+  const r=must(await sb.from("circles").select("*").eq("id",editId).maybeSingle());
+  if(!r||r.owner_id!==ME.id)return `<div class="card empty">編集権限がありません。</div>`;
+  c=mapCi(r);
+ }
+ return `<div class="card"><h2>${editId?"サークルを編集":"サークルを登録"}</h2>
+ <label>サークル名</label><input id="ci_name" maxlength="40" value="${esc(c.name)}" placeholder="例：宮崎テニスクラブ">
+ <div class="grid"><div><label>活動エリア</label><select id="ci_area">${AREAS.slice(1).map(x=>`<option ${x===c.area?"selected":""}>${x}</option>`).join("")}</select></div><div><label>レベル</label><select id="ci_level">${LEVELS.map(l=>`<option ${l===c.level?"selected":""}>${l}</option>`).join("")}</select></div></div>
+ <label>主な活動場所（任意）</label><input id="ci_place" maxlength="100" value="${esc(c.place)}" placeholder="例：生目の杜運動公園">
+ <label>活動日時（任意）</label><input id="ci_sched" maxlength="100" value="${esc(c.schedule)}" placeholder="例：毎週日曜 9:00〜11:00">
+ <label>サークルの紹介</label><textarea id="ci_desc" rows="5" maxlength="1000" placeholder="雰囲気、メンバーの年代、初心者歓迎かどうかなど">${esc(c.desc)}</textarea>
+ <label style="font-weight:500;display:flex;gap:8px;align-items:center"><input id="ci_rec" type="checkbox" style="width:auto;margin:0" ${c.recruiting?"checked":""}>メンバーを募集中</label>
+ <p class="muted" style="margin-top:10px">イベントを作るときの「所属サークル」に、ここで登録した名前をそのまま入力すると、このページにイベントが表示されます。</p>
+ <button class="primary wide" onclick="saveCircle(${editId?`'${editId}'`:"null"})">${editId?"更新する":"登録する"}</button></div>`;
+}
+const saveCircle=guard(async editId=>{
+ if(!need())return;const g=id=>$(id).value;
+ const d={sport_id:SITE.sportId,name:g("#ci_name").trim(),area:g("#ci_area"),level:g("#ci_level"),place:g("#ci_place").trim()||null,schedule:g("#ci_sched").trim()||null,description:g("#ci_desc").trim()||null,recruiting:$("#ci_rec").checked};
+ if(!d.name||d.name.length>40)return toast("サークル名は1〜40文字で入力してください");
+ if(editId){
+  const r=must(await sb.from("circles").update(d).eq("id",editId).select());
+  if(!r.length)throw new Error("更新できませんでした（権限がありません）");
+  toast("更新しました");location.hash="#/circle/"+editId;
+ }else{
+  const r=must(await sb.from("circles").insert({...d,owner_id:ME.id}).select());
+  toast("サークルを登録しました");location.hash="#/circle/"+r[0].id;
+ }
+});
+const deleteCircle=guard(async id=>{
+ if(!confirm("このサークルを削除しますか？"))return;
+ const r=must(await sb.from("circles").delete().eq("id",id).select());
+ if(!r.length)throw new Error("削除できませんでした（権限がありません）");
+ toast("削除しました");location.hash="#/circles";
+});
 /* ========= ルーター ========= */
 let _seq=0;
 async function render(){
@@ -464,6 +527,10 @@ async function render(){
    case "forgot":html=vForgot();k="me";break;
    case "reset":html=vReset();k="me";break;
    case "courts":html=vCourts();k="courts";break;
+   case "circles":html=await vCircles();k="circles";break;
+   case "circle":html=await vCircle(p[1]);k="circles";break;
+   case "newcircle":html=await vCircleForm();k="circles";break;
+   case "editcircle":html=await vCircleForm(p[1]);k="circles";break;
    case "contact":html=vContact();k="";break;
    case "terms":html=vTerms();k="";break;
    case "privacy":html=vPrivacy();k="";break;
