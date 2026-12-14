@@ -468,11 +468,14 @@ async function vCircle(id){
   sb.rpc("circle_member_count",{p_circle:id})]);
  const evs=must(a).map(mapEv).filter(e=>!isPast(e)),stats={};must(b).forEach(s=>stats[s.event_id]=s);
  const total=must(cnt);
- let my=null,list=[];
+  let my=null,list=[],posts=[];
  if(ME){
   const mr=must(await sb.from("circle_members").select("status").eq("circle_id",id).eq("user_id",ME.id).maybeSingle());
   my=isOwner?"owner":(mr?.status||null);
-  if(my==="owner"||my==="approved")list=must(await sb.rpc("circle_members_list",{p_circle:id}));
+    if(my==="owner"||my==="approved"){
+   list=must(await sb.rpc("circle_members_list",{p_circle:id}));
+   posts=must(await sb.from("circle_posts").select("*").eq("circle_id",id).order("created_at",{ascending:false}).limit(20));
+  }
  }
  let act="";
  if(!ME)act=`<p class="muted"><a href="#/login">ログイン</a>するとサークルに参加申請できます。</p>`;
@@ -482,6 +485,8 @@ async function vCircle(id){
  const pend=list.filter(x=>x.r_status==="pending"),appr=list.filter(x=>x.r_status==="approved").sort((p,q2)=>(q2.r_owner?1:0)-(p.r_owner?1:0));
  const pendHtml=isOwner&&pend.length?`<div class="card"><h2>承認待ち（${pend.length}）</h2>${pend.map(x=>`<div class="row"><div class="person"><div class="avatar">${esc(x.r_name[0])}</div>${esc(x.r_name)}</div><div><button class="primary small" onclick="reviewMember('${id}','${x.r_user_id}',true)">承認</button> <button class="danger small" onclick="reviewMember('${id}','${x.r_user_id}',false)">拒否</button></div></div>`).join("")}</div>`:"";
  const memHtml=list.length?`<div class="card"><h2>メンバー（${appr.length}）</h2>${appr.map(x=>`<div class="row"><div class="person"><div class="avatar">${esc(x.r_name[0])}</div>${esc(x.r_name)}${x.r_owner?` <span class="badge gray">代表</span>`:""}</div>${isOwner&&!x.r_owner?`<button class="danger small" onclick="reviewMember('${id}','${x.r_user_id}',false)">外す</button>`:""}</div>`).join("")}</div>`:"";
+ const canPost=my==="owner",canRead=my==="owner"||my==="approved";
+ const postHtml=canRead?`<div class="card"><h2>📢 お知らせ</h2>${canPost?`<textarea id="po_body" rows="3" maxlength="500" placeholder="例：今週の練習は雨天のため中止です"></textarea><button class="primary wide" onclick="postCircle('${id}')">お知らせを投稿</button>`:""}${posts.length?posts.map(x=>`<div class="row" style="align-items:flex-start"><div><div class="muted">${new Date(x.created_at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</div><div>${esc(x.body).replace(/\n/g,"<br>")}</div></div>${canPost?`<button class="danger small" onclick="deletePost('${x.id}')">削除</button>`:""}</div>`).join(""):`<p class="muted" style="margin-top:8px">お知らせはまだありません。</p>`}<p class="muted" style="margin-top:8px">お知らせは、代表者とメンバーにだけ表示されます。</p></div>`:"";
  return `<div class="card"><a href="#/circles" class="muted">← サークル一覧へ</a><h2 style="margin-top:8px">${esc(c.name)}</h2>
  <div>${c.recruiting?`<span class="badge">メンバー募集中</span>`:`<span class="badge gray">募集停止中</span>`}<span class="badge">${esc(c.level)}</span><span class="badge blue">メンバー ${total}名</span></div>
  <h3>📍 活動エリア・場所</h3><p>${esc(c.area)}${c.place?"・"+esc(c.place):""}</p>
@@ -489,7 +494,7 @@ async function vCircle(id){
  <h3>📝 紹介</h3><p>${esc(c.desc||"—").replace(/\n/g,"<br>")}</p>
  ${act?`<div style="margin-top:10px">${act}</div>`:""}
  ${isOwner?`<div class="grid" style="margin-top:10px"><a class="btn ghost" href="#/editcircle/${c.id}">編集</a><button class="danger" onclick="deleteCircle('${c.id}')">削除</button></div>`:""}</div>
- ${pendHtml}${memHtml}
+ ${postHtml}${pendHtml}${memHtml}
  <h2 style="margin:18px 2px 8px">開催予定のイベント</h2>
  ${evs.length?evs.map(e=>eventCard(e,stats[e.id],null)).join(""):`<div class="card empty">開催予定のイベントはありません。</div>`}`;
 }
@@ -542,6 +547,20 @@ const leaveCircle=guard(async id=>{
 const reviewMember=guard(async(cid,uid,ok)=>{
  if(!ok&&!confirm("この人を外します（申請の場合は拒否します）。よろしいですか？"))return;
  must(await sb.rpc("host_review_member",{p_circle:cid,p_user:uid,p_approve:ok}));render();
+});
+const postCircle=guard(async id=>{
+ if(!need())return;
+ const b=$("#po_body").value.trim();
+ if(!b)return toast("お知らせの内容を入力してください");
+ if(b.length>500)return toast("お知らせは500文字以内で入力してください");
+ must(await sb.from("circle_posts").insert({circle_id:id,author_id:ME.id,body:b}));
+ toast("投稿しました");render();
+});
+const deletePost=guard(async pid=>{
+ if(!confirm("このお知らせを削除しますか？"))return;
+ const r=must(await sb.from("circle_posts").delete().eq("id",pid).select());
+ if(!r.length)throw new Error("削除できませんでした（権限がありません）");
+ render();
 });
 /* ========= ルーター ========= */
 let _seq=0;
