@@ -461,16 +461,35 @@ async function vCircle(id){
  if(!r)return `<div class="card empty">サークルが見つかりません。<br><a href="#/circles">一覧へ戻る</a></div>`;
  const c=mapCi(r),isOwner=!!(ME&&ME.id===c.ownerId);
  const since=ymd(new Date(Date.now()-86400000));
- const [a,b]=await Promise.all([
-  sb.from("events").select("*").eq("sport_id",SITE.sportId).eq("host_id",c.ownerId).eq("circle_name",c.name).gte("event_date",since).order("event_date").order("start_time"),
-  sb.from("event_stats").select("*").eq("sport_id",SITE.sportId)]);
+ const ids=must(await sb.rpc("circle_member_ids",{p_circle:id}));
+ const [a,b,cnt]=await Promise.all([
+  sb.from("events").select("*").eq("sport_id",SITE.sportId).in("host_id",ids).eq("circle_name",c.name).gte("event_date",since).order("event_date").order("start_time"),
+  sb.from("event_stats").select("*").eq("sport_id",SITE.sportId),
+  sb.rpc("circle_member_count",{p_circle:id})]);
  const evs=must(a).map(mapEv).filter(e=>!isPast(e)),stats={};must(b).forEach(s=>stats[s.event_id]=s);
+ const total=must(cnt);
+ let my=null,list=[];
+ if(ME){
+  const mr=must(await sb.from("circle_members").select("status").eq("circle_id",id).eq("user_id",ME.id).maybeSingle());
+  my=isOwner?"owner":(mr?.status||null);
+  if(my==="owner"||my==="approved")list=must(await sb.rpc("circle_members_list",{p_circle:id}));
+ }
+ let act="";
+ if(!ME)act=`<p class="muted"><a href="#/login">ログイン</a>するとサークルに参加申請できます。</p>`;
+ else if(my==="approved")act=`<button class="ghost wide" onclick="leaveCircle('${id}')">サークルから抜ける</button>`;
+ else if(my==="pending")act=`<span class="badge amber">承認待ち</span> <button class="ghost small" onclick="leaveCircle('${id}')">申請を取り消す</button>`;
+ else if(!isOwner)act=c.recruiting?`<button class="primary wide" onclick="joinCircle('${id}')">参加を申請する</button>`:`<div class="notice">現在、メンバーを募集していません。</div>`;
+ const pend=list.filter(x=>x.r_status==="pending"),appr=list.filter(x=>x.r_status==="approved").sort((p,q2)=>(q2.r_owner?1:0)-(p.r_owner?1:0));
+ const pendHtml=isOwner&&pend.length?`<div class="card"><h2>承認待ち（${pend.length}）</h2>${pend.map(x=>`<div class="row"><div class="person"><div class="avatar">${esc(x.r_name[0])}</div>${esc(x.r_name)}</div><div><button class="primary small" onclick="reviewMember('${id}','${x.r_user_id}',true)">承認</button> <button class="danger small" onclick="reviewMember('${id}','${x.r_user_id}',false)">拒否</button></div></div>`).join("")}</div>`:"";
+ const memHtml=list.length?`<div class="card"><h2>メンバー（${appr.length}）</h2>${appr.map(x=>`<div class="row"><div class="person"><div class="avatar">${esc(x.r_name[0])}</div>${esc(x.r_name)}${x.r_owner?` <span class="badge gray">代表</span>`:""}</div>${isOwner&&!x.r_owner?`<button class="danger small" onclick="reviewMember('${id}','${x.r_user_id}',false)">外す</button>`:""}</div>`).join("")}</div>`:"";
  return `<div class="card"><a href="#/circles" class="muted">← サークル一覧へ</a><h2 style="margin-top:8px">${esc(c.name)}</h2>
- <div>${c.recruiting?`<span class="badge">メンバー募集中</span>`:`<span class="badge gray">募集停止中</span>`}<span class="badge">${esc(c.level)}</span></div>
+ <div>${c.recruiting?`<span class="badge">メンバー募集中</span>`:`<span class="badge gray">募集停止中</span>`}<span class="badge">${esc(c.level)}</span><span class="badge blue">メンバー ${total}名</span></div>
  <h3>📍 活動エリア・場所</h3><p>${esc(c.area)}${c.place?"・"+esc(c.place):""}</p>
  ${c.schedule?`<h3>🗓 活動日時</h3><p>${esc(c.schedule)}</p>`:""}
  <h3>📝 紹介</h3><p>${esc(c.desc||"—").replace(/\n/g,"<br>")}</p>
- ${isOwner?`<div class="grid"><a class="btn ghost" href="#/editcircle/${c.id}">編集</a><button class="danger" onclick="deleteCircle('${c.id}')">削除</button></div>`:""}</div>
+ ${act?`<div style="margin-top:10px">${act}</div>`:""}
+ ${isOwner?`<div class="grid" style="margin-top:10px"><a class="btn ghost" href="#/editcircle/${c.id}">編集</a><button class="danger" onclick="deleteCircle('${c.id}')">削除</button></div>`:""}</div>
+ ${pendHtml}${memHtml}
  <h2 style="margin:18px 2px 8px">開催予定のイベント</h2>
  ${evs.length?evs.map(e=>eventCard(e,stats[e.id],null)).join(""):`<div class="card empty">開催予定のイベントはありません。</div>`}`;
 }
@@ -510,6 +529,19 @@ const deleteCircle=guard(async id=>{
  const r=must(await sb.from("circles").delete().eq("id",id).select());
  if(!r.length)throw new Error("削除できませんでした（権限がありません）");
  toast("削除しました");location.hash="#/circles";
+});
+const joinCircle=guard(async id=>{
+ if(!need())return;
+ const st=must(await sb.rpc("request_join_circle",{p_circle:id}));
+ toast(st==="approved"?"すでにメンバーです":"参加を申請しました。代表者の承認をお待ちください");render();
+});
+const leaveCircle=guard(async id=>{
+ if(!confirm("サークルから抜けますか？（申請中の場合は取り消します）"))return;
+ must(await sb.rpc("leave_circle",{p_circle:id}));toast("取り消しました");render();
+});
+const reviewMember=guard(async(cid,uid,ok)=>{
+ if(!ok&&!confirm("この人を外します（申請の場合は拒否します）。よろしいですか？"))return;
+ must(await sb.rpc("host_review_member",{p_circle:cid,p_user:uid,p_approve:ok}));render();
 });
 /* ========= ルーター ========= */
 let _seq=0;
