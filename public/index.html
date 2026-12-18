@@ -516,8 +516,9 @@ async function vCircleForm(editId){
  <div class="grid"><div><label>活動エリア</label><select id="ci_area">${AREAS.slice(1).map(x=>`<option ${x===c.area?"selected":""}>${x}</option>`).join("")}</select></div><div><label>レベル</label><select id="ci_level">${LEVELS.map(l=>`<option ${l===c.level?"selected":""}>${l}</option>`).join("")}</select></div></div>
  <label>主な活動場所（任意）</label><input id="ci_place" maxlength="100" value="${esc(c.place)}" placeholder="例：生目の杜運動公園">
  <label>活動日時（任意）</label><input id="ci_sched" maxlength="100" value="${esc(c.schedule)}" placeholder="例：毎週日曜 9:00〜11:00">
- <label>サークルの紹介</label><textarea id="ci_desc" rows="5" maxlength="1000" placeholder="雰囲気、メンバーの年代、初心者歓迎かどうかなど">${esc(c.desc)}</textarea>
+ <label>サークルの紹介</label><textarea id="ci_desc" rows="5" maxlength="1000" placeholder="雰囲気、メンバーの年代、初心者歓迎かどうか、見学・質問の連絡先（InstagramやLINEオープンチャットなど）">${esc(c.desc)}</textarea>
  <label style="font-weight:500;display:flex;gap:8px;align-items:center"><input id="ci_rec" type="checkbox" style="width:auto;margin:0" ${c.recruiting?"checked":""}>メンバーを募集中</label>
+  <p class="muted" style="margin-top:6px">紹介文は、ログインしていない人にも表示されます。メールアドレスや電話番号は書かず、InstagramやLINEオープンチャットなどの連絡先を書くことをおすすめします。</p>
  <p class="muted" style="margin-top:10px">イベントを作るときの「所属サークル」に、ここで登録した名前をそのまま入力すると、このページにイベントが表示されます。</p>
  <button class="primary wide" onclick="saveCircle(${editId?`'${editId}'`:"null"})">${editId?"更新する":"登録する"}</button></div>`;
 }
