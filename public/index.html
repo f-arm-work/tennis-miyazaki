@@ -334,7 +334,7 @@ async function vEvent(id){
  return `<div class="card"><a href="#/" class="muted">← 一覧へ戻る</a><h2 style="margin-top:8px">${esc(e.title)}</h2>
  <div><span class="badge">${esc(e.level)}</span><span class="badge blue">${esc(feeText(e,cj))}</span><span class="badge gray">${cj}/${e.capacity}名</span></div>
  <h3>📅 日時</h3><p>${fmtDate(e.date)} ${esc(e.time)}${e.endTime?"〜"+esc(e.endTime):""}</p>
-  <h3>📍 コート</h3><p><b>${esc(courtLabel(e))}</b>${e.courtNumbers?`<br>コート番号：<b>${esc(e.courtNumbers)}</b>```:""}<br><span class="muted">${[courtById(e.courtId).addr,courtById(e.courtId).note].filter(Boolean).map(esc).join("・")}${courtById(e.courtId).addr||courtById(e.courtId).note?"<br>":""}予定コート数：${e.courtCount}面</span></p>
+  <h3>📍 コート</h3><p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(courtLabel(e))}" target="_blank" rel="noopener"><b>${esc(courtLabel(e))}</b> 📍</a>${e.courtNumbers?`<br>コート番号：<b>${esc(e.courtNumbers)}</b>```:""}<br><span class="muted">${[courtById(e.courtId).addr,courtById(e.courtId).note].filter(Boolean).map(esc).join("・")}${courtById(e.courtId).addr||courtById(e.courtId).note?"<br>":""}予定コート数：${e.courtCount}面</span></p>
  <p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(courtLabel(e))}" target="_blank" rel="noopener">地図で開く</a></p>
  <h3>📝 内容</h3><p>${esc(e.note||"—").replace(/\n/g,"<br>")}</p>
   <h3>🙋 主催者</h3><p>${ME?esc(e.hostName||"—"):"ログインすると表示されます"}${e.circle?`<br>所属サークル：${esc(e.circle)}`:""}</p>
