@@ -430,7 +430,7 @@ function vRegister(){
  <button class="primary wide" onclick="doRegister()">登録する</button><p class="muted" style="margin-top:12px">登録済みの方は <a href="#/login">ログイン</a></p></div>`;
 }
 function vCourts(){
- return `<div class="card"><h2>宮崎市周辺のテニスコート</h2><table><tr><th>コート</th><th>エリア</th><th>特徴</th></tr>${COURTS.map(c=>`<tr><td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.addr)}</span></td><td>${esc(c.area)}</td><td>${esc(c.note)}</td></tr>`).join("")}</table>
+ return `<div class="card"><h2>宮崎市周辺のテニスコート</h2><table><tr><th>コート</th><th>エリア</th><th>特徴</th></tr>${COURTS.map(c=>`<tr><td><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name+" "+(c.addr||""))}" target="_blank" rel="noopener"><b>${esc(c.name)}</b></a><br><span class="muted">${esc(c.addr)}</span></td><td>${esc(c.area)}</td><td>${esc(c.note)}</td></tr>`).join("")}</table>
  <p class="muted" style="margin-top:10px">※料金・面数・利用条件は変更される場合があります。予約・利用方法は<a href="https://www.city.miyazaki.miyazaki.jp/institution/type/sport/" target="_blank" rel="noopener">宮崎市の公式ページ</a>や各施設でご確認ください。</p></div>`;
 }
 function vContact(){
