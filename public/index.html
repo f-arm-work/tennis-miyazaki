@@ -59,7 +59,8 @@ form *,.grid>*{min-width:0}
 </script>
 </head>
 <body>
-<header><h1 style="margin:0;flex:1;display:flex;align-items:center;gap:8px"><a href="#/" style="display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="ナカママッチ" style="height:34px;background:#fff;border-radius:10px;padding:2px 8px"><span id="logo" style="font-size:22px">🎾</span><span style="font-size:12px;font-weight:600">Tennis Match Miyazaki</span></a></h1><span id="hUser"></span></header>
+<header><h1 style="margin:0;flex:1;display:flex;align-items:center;gap:8px"><a href="#/" style="display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="ナカママッチ" style="height:34px;background:#fff;border-radius:10px;padding:2px 8px"><span id="logo" style="font-size:22px">🎾</span><span id="sportLabel" style="font-size:12px;font-weight:600">Tennis Match Miyazaki</span></a></h1><span id="hUser"></span></header>
+<div id="sportSwitch" style="display:flex;gap:8px;padding:8px 12px;background:#f3f4f6"></div>
 <main id="app"><div class="card empty">読み込み中…</div></main>
 <footer><a href="#/courts">コート情報</a><a href="#/terms">利用規約</a><a href="#/privacy">プライバシーポリシー</a><a href="#/contact">お問い合わせ</a><br>© 2026 NakamaMatch</footer>
 <nav>
@@ -89,6 +90,21 @@ const SITE={
  name:"ナカママッチ",
  operator:"NakamaMatch",email:"nakamamatch@icloud.com",updated:"2026年12月20日"
 };
+function renderSportSwitch(){
+ const lg=document.getElementById("logo"),lb=document.getElementById("sportLabel"),sw=document.getElementById("sportSwitch");
+ if(!lg||!lb||!sw)return;
+ lg.textContent=SITE.icon;
+ lb.textContent=SITE.label;
+ sw.innerHTML=Object.keys(SPORTS).map(k=>{
+  const s=SPORTS[k],on=k===SITE.sportId;
+  return `<button type="button" data-sport="${k}" style="flex:1;padding:8px;border-radius:10px;border:2px solid ${on?"#16a34a":"#d1d5db"};background:${on?"#dcfce7":"#fff"};font-weight:${on?"700":"500"};font-size:13px">${s.icon} ${s.label}</button>`;
+ }).join("");
+ sw.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  localStorage.setItem("sport",b.dataset.sport);
+  location.href=location.pathname+"?sport="+b.dataset.sport+"#/";
+ });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",renderSportSwitch);else renderSportSwitch();
 const COURTS=[
 {id:"c1",name:"宮崎県総合運動公園テニスコート（ひなた TENNIS PARK MIYAZAKI）",area:"宮崎市",addr:"宮崎市大字熊野1443-12",note:"ハード24面（インドア6面）・照明あり"},
 {id:"c2",name:"生目の杜運動公園テニスコート",area:"宮崎市",addr:"宮崎市大字跡江4461-1",note:"オムニ16面・照明あり"},
