@@ -124,7 +124,7 @@ function renderSportSwitch(){
  document.getElementById("sportChange").onclick=openSportPicker;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",renderSportSwitch);else renderSportSwitch();
-const COURTS=[
+const COURTS_TENNIS=[
 {id:"c1",name:"宮崎県総合運動公園テニスコート（ひなた TENNIS PARK MIYAZAKI）",area:"宮崎市",addr:"宮崎市大字熊野1443-12",note:"ハード24面（インドア6面）・照明あり"},
 {id:"c2",name:"生目の杜運動公園テニスコート",area:"宮崎市",addr:"宮崎市大字跡江4461-1",note:"オムニ16面・照明あり"},
 {id:"c3",name:"宮崎中央公園テニスコート",area:"宮崎市",addr:"宮崎市宮崎駅東1丁目2-1",note:"人工芝・駅近"},
@@ -141,6 +141,12 @@ const COURTS=[
 {id:"c14",name:"新田テニス場",area:"新富町",addr:"新富町",note:"オムニ5面"},
 {id:"c15",name:"日向サンパーク テニスコート",area:"日向市",addr:"日向市大字財光寺1942",note:"オムニ6面"},
 {id:"c16",name:"都城運動公園テニスコート",area:"都城市",addr:"都城市",note:"砂入り人工芝16面"}];
+const COURTS_PICKLEBALL=[
+{id:"p1",name:"シーガイアテニスクラブ（ピックルボール専用コート）",area:"宮崎市",addr:"宮崎市山崎町浜山",note:"屋内・専用4面・1面1時間2,200円（土日祝3,300円）"},
+{id:"p2",name:"宮崎市生目の杜運動公園（体育館）",area:"宮崎市",addr:"宮崎市大字跡江4461-1",note:"公共体育館・利用条件は施設で確認"},
+{id:"p3",name:"宮崎市青少年プラザ体育館",area:"宮崎市",addr:"宮崎市",note:"公共体育館・利用条件は施設で確認"}
+];
+const COURTS=SITE.sportId==="pickleball"?COURTS_PICKLEBALL:COURTS_TENNIS;
 const AREAS=["すべて","宮崎市","清武町","佐土原町","田野町","高岡町","国富町","新富町","日向市","都城市"];
 const LEVELS=["初心者","初級","中級","上級","レベル不問"];
 /* ===================================================================== */
