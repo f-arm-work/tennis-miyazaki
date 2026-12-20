@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ナカママッチ｜スポーツ仲間の練習相手マッチング（宮崎・テニス）</title>
-<meta name="description" content="ナカママッチは、スポーツ仲間と練習相手が見つかる無料マッチングサイト。いまは宮崎市のテニス練習イベントを掲載中。ダブルスのペア決めツール付き。">
+<title>ナカママッチ｜スポーツ仲間の練習相手マッチング（宮崎・テニス／ピックルボール）</title>
+<meta name="description" content="ナカママッチは、スポーツ仲間と練習相手が見つかる無料マッチングサイト。宮崎市のテニス・ピックルボールの練習イベントを掲載中。ダブルスのペア決めツール付き。">
 <link rel="canonical" href="https://nakamamatch.com/">
 <meta property="og:title" content="ナカママッチ｜スポーツ仲間の練習相手マッチング">
 <meta property="og:image" content="https://nakamamatch.com/logo.png">
@@ -396,7 +396,7 @@ async function vEvent(id){
 }
 async function vForm(editId){
  if(!ME)return vLogin("イベント作成にはログインが必要です");
-  let e={title:"",date:"",time:"09:00",endTime:"11:00",courtId:"c2",courtCount:2,level:"初級",capacity:8,fee:0,note:"",contact:"",courtOther:"",courtNumbers:"",feeType:"fixed",feeTotal:0,circle:""};
+  let e={title:"",date:"",time:"09:00",endTime:"11:00",courtId:COURTS[0].id,courtCount:2,level:"初級",capacity:8,fee:0,note:"",contact:"",courtOther:"",courtNumbers:"",feeType:"fixed",feeTotal:0,circle:""};
  if(editId){
   const r=must(await sb.from("events").select("*").eq("id",editId).maybeSingle());
   if(!r||r.host_id!==ME.id)return `<div class="card empty">編集権限がありません。</div>`;
@@ -408,13 +408,13 @@ async function vForm(editId){
  <div class="grid"><div><label>日付</label><input id="f_date" type="date" min="${ymd(new Date())}" value="${esc(e.date)}"></div><div><label>開始</label><input id="f_time" type="time" value="${esc(e.time)}"></div></div>
  <div class="grid"><div><label>終了</label><input id="f_end" type="time" value="${esc(e.endTime)}"></div><div><label>予定コート数</label><input id="f_cc" type="number" min="1" max="12" value="${e.courtCount}"></div></div>
   <label>コート</label><select id="f_court" onchange="toggleForm()">${COURTS.map(c=>`<option value="${c.id}" ${c.id===e.courtId?"selected":""}>${esc(c.name)}（${esc(c.area)}）</option>`).join("")}<option value="other" ${e.courtId==="other"?"selected":""}>その他（名前を入力）</option></select>
- <div id="f_other_box" style="display:${e.courtId==="other"?"block":"none"}"><label>コート名（自由入力）</label><input id="f_cother" maxlength="60" value="${esc(e.courtOther)}" placeholder="例：○○公園テニスコート"></div>
+ <div id="f_other_box" style="display:${e.courtId==="other"?"block":"none"}"><label>コート名（自由入力）</label><input id="f_cother" maxlength="60" value="${esc(e.courtOther)}" placeholder="例：○○公園コート"></div>
  <label>コート番号（決まっていれば・任意）</label><input id="f_cnum" maxlength="40" value="${esc(e.courtNumbers)}" placeholder="例：A・B面、3・4番コート">
  <div class="grid"><div><label>レベル</label><select id="f_level">${LEVELS.map(l=>`<option ${l===e.level?"selected":""}>${l}</option>`).join("")}</select></div><div><label>募集人数（主催者含む）</label><input id="f_cap" type="number" min="2" max="48" value="${e.capacity}"></div></div>
   <label>参加費の種類（現地払い等。本サイトでは決済しません）</label><select id="f_ftype" onchange="toggleForm()"><option value="free" ${e.feeType==="free"?"selected":""}>無料</option><option value="fixed" ${e.feeType==="fixed"?"selected":""}>固定額（1人いくら）</option><option value="split" ${e.feeType==="split"?"selected":""}>割り勘（総額を参加人数で割る）</option></select>
  <div id="f_fixed_box" style="display:${e.feeType==="fixed"?"block":"none"}"><label>1人あたりの参加費（円）</label><input id="f_fee" type="number" min="0" step="100" value="${e.fee}"></div>
  <div id="f_split_box" style="display:${e.feeType==="split"?"block":"none"}"><label>費用の総額（円・コート代など）</label><input id="f_ftotal" type="number" min="0" step="100" value="${e.feeTotal}"><p class="muted">画面には、参加人数で割った金額が、目安として表示されます。</p></div>
- <label>主催者の所属サークル（任意）</label><input id="f_circle" maxlength="40" value="${esc(e.circle)}" placeholder="例：宮崎テニスクラブ">
+ <label>主催者の所属サークル（任意）</label><input id="f_circle" maxlength="40" value="${esc(e.circle)}" placeholder="例：宮崎○○クラブ">
  <label>内容・持ち物</label><textarea id="f_note" rows="3" maxlength="500">${esc(e.note)}</textarea>
  <label>連絡方法（参加確定者にのみ表示）</label><textarea id="f_contact" rows="2" maxlength="300" placeholder="例：LINEグループのURL、当日の集合場所など">${esc(e.contact)}</textarea>
  <p class="muted">コート利用料や予約は主催者ご自身で行ってください。個人情報（電話番号等）の掲載は必要最小限にしてください。</p>
@@ -480,7 +480,7 @@ function vRegister(){
  <button class="primary wide" onclick="doRegister()">登録する</button><p class="muted" style="margin-top:12px">登録済みの方は <a href="#/login">ログイン</a></p></div>`;
 }
 function vCourts(){
- return `<div class="card"><h2>宮崎市周辺のテニスコート</h2><table><tr><th>コート</th><th>エリア</th><th>特徴</th></tr>${COURTS.map(c=>`<tr><td><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name+" "+(c.addr||""))}" target="_blank" rel="noopener"><b>${esc(c.name)}</b></a><br><span class="muted">${esc(c.addr)}</span></td><td>${esc(c.area)}</td><td>${esc(c.note)}</td></tr>`).join("")}</table>
+ return `<div class="card"><h2>宮崎市周辺の${esc(SITE.sportName)}コート</h2><table><tr><th>コート</th><th>エリア</th><th>特徴</th></tr>${COURTS.map(c=>`<tr><td><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name+" "+(c.addr||""))}" target="_blank" rel="noopener"><b>${esc(c.name)}</b></a><br><span class="muted">${esc(c.addr)}</span></td><td>${esc(c.area)}</td><td>${esc(c.note)}</td></tr>`).join("")}</table>
  <p class="muted" style="margin-top:10px">※料金・面数・利用条件は変更される場合があります。予約・利用方法は<a href="https://www.city.miyazaki.miyazaki.jp/institution/type/sport/" target="_blank" rel="noopener">宮崎市の公式ページ</a>や各施設でご確認ください。</p></div>`;
 }
 function vContact(){
@@ -564,7 +564,7 @@ async function vCircleForm(editId){
   c=mapCi(r);
  }
  return `<div class="card"><h2>${editId?"サークルを編集":"サークルを登録"}</h2>
- <label>サークル名</label><input id="ci_name" maxlength="40" value="${esc(c.name)}" placeholder="例：宮崎テニスクラブ">
+ <label>サークル名</label><input id="ci_name" maxlength="40" value="${esc(c.name)}" placeholder="例：宮崎○○クラブ">
  <div class="grid"><div><label>活動エリア</label><select id="ci_area">${AREAS.slice(1).map(x=>`<option ${x===c.area?"selected":""}>${x}</option>`).join("")}</select></div><div><label>レベル</label><select id="ci_level">${LEVELS.map(l=>`<option ${l===c.level?"selected":""}>${l}</option>`).join("")}</select></div></div>
  <label>主な活動場所（任意）</label><input id="ci_place" maxlength="100" value="${esc(c.place)}" placeholder="例：生目の杜運動公園">
  <label>活動日時（任意）</label><input id="ci_sched" maxlength="100" value="${esc(c.schedule)}" placeholder="例：毎週日曜 9:00〜11:00">
