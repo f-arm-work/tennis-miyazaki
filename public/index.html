@@ -76,10 +76,16 @@ form *,.grid>*{min-width:0}
    ===================================================================== */
 const SUPABASE_URL="https://jdghheevgqhtwaatmoeb.supabase.co";
 const SUPABASE_KEY="sb_publishable_xDCtgm6C_N4J2HakwA8PoQ_S3KKUXgR";
+const SPORTS={
+ tennis:{sportId:"tennis",sportName:"テニス",icon:"🎾",label:"Tennis Match Miyazaki"},
+ pickleball:{sportId:"pickleball",sportName:"ピックルボール",icon:"🏓",label:"Pickleball Match Miyazaki"}
+};
+const _q=new URLSearchParams(location.search).get("sport");
+const _saved=localStorage.getItem("sport");
+const _cur=SPORTS[_q]?_q:(SPORTS[_saved]?_saved:"tennis");
+localStorage.setItem("sport",_cur);
 const SITE={
- sportId:"tennis",
- sportName:"テニス",
- icon:"🎾",
+ ...SPORTS[_cur],
  name:"ナカママッチ",
  operator:"NakamaMatch",email:"nakamamatch@icloud.com",updated:"2026年12月20日"
 };
