@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ナカマッチ｜スポーツ仲間の練習相手マッチング（宮崎・テニス）</title>
-<meta name="description" content="ナカマッチは、スポーツ仲間と練習相手が見つかる無料マッチングサイト。いまは宮崎市のテニス練習イベントを掲載中。ダブルスのペア決めツール付き。">
+<title>ナカママッチ｜スポーツ仲間の練習相手マッチング（宮崎・テニス）</title>
+<meta name="description" content="ナカママッチは、スポーツ仲間と練習相手が見つかる無料マッチングサイト。いまは宮崎市のテニス練習イベントを掲載中。ダブルスのペア決めツール付き。">
 <link rel="canonical" href="https://nakamamatch.com/">
-<meta property="og:title" content="ナカマッチ｜スポーツ仲間の練習相手マッチング">
+<meta property="og:title" content="ナカママッチ｜スポーツ仲間の練習相手マッチング">
 <meta property="og:image" content="https://nakamamatch.com/logo.png">
 <style>
 :root{--green:#0f9d58;--green-d:#0b7a44;--blue:#1a73e8;--bg:#f2f7f5;--card:#fff;--text:#173b2d;--muted:#6b7f77;--line:#dce8e2;--red:#d93025}
@@ -54,9 +54,12 @@ form *,.grid>*{min-width:0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"ナカママッチ","alternateName":["Nakamamatch","nakamamatch.com"],"url":"https://nakamamatch.com/"}
+</script>
 </head>
 <body>
-<header><h1 style="margin:0;flex:1;display:flex;align-items:center;gap:8px"><a href="#/" style="display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="ナカマッチ" style="height:34px;background:#fff;border-radius:10px;padding:2px 8px"><span id="logo" style="font-size:22px">🎾</span><span style="font-size:12px;font-weight:600">Tennis Match Miyazaki</span></a></h1><span id="hUser"></span></header>
+<header><h1 style="margin:0;flex:1;display:flex;align-items:center;gap:8px"><a href="#/" style="display:flex;align-items:center;gap:8px"><img src="/logo.png" alt="ナカママッチ" style="height:34px;background:#fff;border-radius:10px;padding:2px 8px"><span id="logo" style="font-size:22px">🎾</span><span style="font-size:12px;font-weight:600">Tennis Match Miyazaki</span></a></h1><span id="hUser"></span></header>
 <main id="app"><div class="card empty">読み込み中…</div></main>
 <footer><a href="#/courts">コート情報</a><a href="#/terms">利用規約</a><a href="#/privacy">プライバシーポリシー</a><a href="#/contact">お問い合わせ</a><br>© 2026 NakamaMatch</footer>
 <nav>
@@ -77,8 +80,8 @@ const SITE={
  sportId:"tennis",
  sportName:"テニス",
  icon:"🎾",
- name:"ナカマッチ",
- operator:"NakamaMatch",email:"nakamamatch@icloud.com",updated:"2026年12月17日"
+ name:"ナカママッチ",
+ operator:"NakamaMatch",email:"nakamamatch@icloud.com",updated:"2026年12月20日"
 };
 const COURTS=[
 {id:"c1",name:"宮崎県総合運動公園テニスコート（ひなた TENNIS PARK MIYAZAKI）",area:"宮崎市",addr:"宮崎市大字熊野1443-12",note:"ハード24面（インドア6面）・照明あり"},
