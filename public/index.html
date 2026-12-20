@@ -124,6 +124,7 @@ function renderSportSwitch(){
  document.getElementById("sportChange").onclick=openSportPicker;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",renderSportSwitch);else renderSportSwitch();
+const COURTS=[
 {id:"c1",name:"宮崎県総合運動公園テニスコート（ひなた TENNIS PARK MIYAZAKI）",area:"宮崎市",addr:"宮崎市大字熊野1443-12",note:"ハード24面（インドア6面）・照明あり"},
 {id:"c2",name:"生目の杜運動公園テニスコート",area:"宮崎市",addr:"宮崎市大字跡江4461-1",note:"オムニ16面・照明あり"},
 {id:"c3",name:"宮崎中央公園テニスコート",area:"宮崎市",addr:"宮崎市宮崎駅東1丁目2-1",note:"人工芝・駅近"},
