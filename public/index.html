@@ -16,12 +16,15 @@
 </script>
 <script>
 (function(){
- var q=new URLSearchParams(location.search).get("sport");
+ var p=new URLSearchParams(location.search);
+ var q=p.get("sport");
  var h=location.hash;
- if(q==="tennis"||q==="pickleball"||(h&&h!=="#"&&h!=="#/")){
+ var auth=p.has("code")||p.has("error")||p.has("error_code");
+ if(q==="tennis"||q==="pickleball"||auth||(h&&h!=="#"&&h!=="#/")){
   var s=q||localStorage.getItem("sport");
   s=(s==="pickleball")?"pickleball":"tennis";
-  location.replace("/"+s+"/"+h);
+  var rest=auth?location.search:"";
+  location.replace("/"+s+"/"+rest+h);
  }
 })();
 </script>
