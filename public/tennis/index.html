@@ -83,6 +83,7 @@ const SPORTS={
  pickleball:{sportId:"pickleball",sportName:"ピックルボール",icon:"🏓",label:"Pickleball Match Miyazaki"}
 };
 const _cur=SPORTS[document.documentElement.dataset.sport]?document.documentElement.dataset.sport:"tennis";
+localStorage.setItem("sport",_cur);
 const SITE={
  ...SPORTS[_cur],
  name:"ナカママッチ",
