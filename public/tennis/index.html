@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-sport="tennis">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ナカママッチ｜スポーツ仲間の練習相手マッチング（宮崎・テニス／ピックルボール）</title>
-<meta name="description" content="ナカママッチは、スポーツ仲間と練習相手が見つかる無料マッチングサイト。宮崎市のテニス・ピックルボールの練習イベントを掲載中。ダブルスのペア決めツール付き。">
-<link rel="canonical" href="https://nakamamatch.com/">
-<meta property="og:title" content="ナカママッチ｜スポーツ仲間の練習相手マッチング">
+<title>宮崎のテニス練習相手マッチング｜ナカママッチ</title>
+<meta name="description" content="宮崎市周辺のテニス練習イベントを探せる無料サイト。ダブルスのペア決めツール、コート情報、サークル紹介つき。">
+<link rel="canonical" href="https://nakamamatch.com/tennis/">
+<meta property="og:title" content="宮崎のテニス練習相手マッチング｜ナカママッチ">
+<meta property="og:url" content="https://nakamamatch.com/tennis/">
 <meta property="og:image" content="https://nakamamatch.com/logo.png">
 <style>
 :root{--green:#0f9d58;--green-d:#0b7a44;--blue:#1a73e8;--bg:#f2f7f5;--card:#fff;--text:#173b2d;--muted:#6b7f77;--line:#dce8e2;--red:#d93025}
@@ -81,18 +82,14 @@ const SPORTS={
  tennis:{sportId:"tennis",sportName:"テニス",icon:"🎾",label:"Tennis Match Miyazaki"},
  pickleball:{sportId:"pickleball",sportName:"ピックルボール",icon:"🏓",label:"Pickleball Match Miyazaki"}
 };
-const _q=new URLSearchParams(location.search).get("sport");
-const _saved=localStorage.getItem("sport");
-const _cur=SPORTS[_q]?_q:(SPORTS[_saved]?_saved:"tennis");
-localStorage.setItem("sport",_cur);
+const _cur=SPORTS[document.documentElement.dataset.sport]?document.documentElement.dataset.sport:"tennis";
 const SITE={
  ...SPORTS[_cur],
  name:"ナカママッチ",
  operator:"NakamaMatch",email:"nakamamatch@icloud.com",updated:"2026年12月20日"
 };
 function goSport(k){
- localStorage.setItem("sport",k);
- location.href=location.pathname+"?sport="+k+"#/";
+ location.href="/"+k+"/";
 }
 function openSportPicker(){
  const old=document.getElementById("sportPicker");
