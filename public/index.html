@@ -19,7 +19,7 @@
  var p=new URLSearchParams(location.search);
  var q=p.get("sport");
  var h=location.hash;
- var auth=p.has("code")||p.has("error")||p.has("error_code");
+ var auth=p.has("code")||p.has("token_hash")||p.has("error")||p.has("error_code");
  if(q==="tennis"||q==="pickleball"||auth||(h&&h!=="#"&&h!=="#/")){
   var s=q||localStorage.getItem("sport");
   s=(s==="pickleball")?"pickleball":"tennis";
