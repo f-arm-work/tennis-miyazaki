@@ -349,7 +349,7 @@ async function vHome(){
  const list=D.events.filter(e=>!isPast(e)).filter(e=>areaFilter==="すべて"||courtById(e.courtId).area===areaFilter).filter(e=>levelFilter==="すべて"||e.level===levelFilter)
   .filter(e=>!q||(e.title+e.note+courtLabel(e)+e.circle).toLowerCase().includes(q.toLowerCase()));
  return `<div class="notice">宮崎市の${esc(SITE.sportName)}練習イベントを探せる無料サイトです。参加費は主催者への直接支払い（現地払い等）で、本サイトでは決済を行いません。</div>
- <a class="btn ghost wide" href="#/wanted" style="margin-bottom:14px">🙋 参加したい人の投稿を見る・投稿する</a>
+ <a class="btn ghost wide" href="#/wanted" style="margin-bottom:14px">🙋 参加したい人の投稿を見る・投稿する${wc===null?"":`（${wc}件）`}</a>
  <div class="card"><h2>練習イベントをさがす</h2>
  <div class="chips">${AREAS.map(a=>`<div class="chip ${a===areaFilter?"active":""}" onclick="areaFilter='${a}';render()">${a}</div>`).join("")}</div>
  <div class="grid"><input id="qbox" placeholder="キーワード（例：ダブルス）" value="${esc(q)}" onchange="q=this.value;render()">
