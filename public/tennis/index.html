@@ -681,6 +681,42 @@ window.addEventListener("hashchange",()=>{window._keep=false;window.scrollTo(0,0
  }catch(e){console.error(e)}
  window._keep=true;render();
 })();
+/* ========= 参加したい人の投稿 ========= */
+const WHEN_OPTS=["平日の昼","平日の夜","土日の午前","土日の午後","土日の夜","日時は相談"];
+const savePost=guard(async()=>{
+ if(!need())return;
+ const msg=$("#w_msg").value.trim(),contact=$("#w_contact").value.trim();
+ if(msg.length>200)return toast("ひとことは200文字以内にしてください");
+ if(contact.length>100)return toast("連絡方法は100文字以内にしてください");
+ must(await sb.from("wanted_posts").insert({user_id:ME.id,sport_id:SITE.sportId,area:$("#w_area").value,level:$("#w_level").value,when_text:$("#w_when").value,message:msg,contact:contact}));
+ toast("投稿しました");render();
+});
+const deletePost=guard(async id=>{
+ if(!confirm("この投稿を削除しますか？"))return;
+ const d=must(await sb.from("wanted_posts").delete().eq("id",id).select());
+ if(!d.length)throw new Error("削除できませんでした");
+ toast("削除しました");render();
+});
+async function vWanted(){
+ if(!ME)return vLogin("「参加したい人」の投稿を見るにはログインが必要です");
+ const since=new Date(Date.now()-30*86400000).toISOString();
+ const rows=must(await sb.from("wanted_posts").select("*,profiles(display_name)").eq("sport_id",SITE.sportId).gte("created_at",since).order("created_at",{ascending:false}));
+ const list=rows.map(r=>`<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><div class="person"><div class="avatar">${esc((r.profiles?.display_name||"?")[0])}</div>${esc(r.profiles?.display_name||"退会済み")}</div><span class="muted">${new Date(r.created_at).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"})}</span></div>
+ <div style="margin-top:8px"><span class="badge">${esc(r.level)}</span><span class="badge blue">${esc(r.area)}</span><span class="badge gray">${esc(r.when_text)}</span></div>
+ ${r.message?`<p style="margin-top:6px">${esc(r.message).replace(/\n/g,"<br>")}</p>`:""}
+ ${r.contact?`<p class="muted">連絡方法：${esc(r.contact)}</p>`:""}
+ ${r.user_id===ME.id?`<button class="danger small" onclick="deletePost('${r.id}')">削除</button>`:""}</div>`).join("");
+ return `<div class="card"><a href="#/" class="muted">← 一覧へ戻る</a><h2 style="margin-top:8px">🙋 参加したい人の投稿</h2>
+ <p class="muted">${esc(SITE.sportName)}を一緒にやりたい人が、希望を投稿できます。投稿はログインした人にだけ表示され、30日たつと、表示されなくなります。</p>
+ <div class="grid"><div><label>エリア</label><select id="w_area">${AREAS.slice(1).map(x=>`<option ${x===ME.area?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div><label>レベル</label><select id="w_level">${LEVELS.map(l=>`<option ${l===ME.level?"selected":""}>${l}</option>`).join("")}</select></div></div>
+ <label>希望の日時</label><select id="w_when">${WHEN_OPTS.map(x=>`<option>${x}</option>`).join("")}</select>
+ <label>ひとこと（任意）</label><textarea id="w_msg" rows="3" maxlength="200" placeholder="例：初心者です。ダブルスを一緒にやりたいです"></textarea>
+ <label>連絡方法（任意）</label><input id="w_contact" maxlength="100" placeholder="例：LINEのID（電話番号や住所は書かないでください）">
+ <p class="muted">連絡方法は、ログインした人全員に表示されます。書くかどうかは、ご自身で判断してください。</p>
+ <button class="primary wide" onclick="savePost()">投稿する</button></div>
+ ${list||`<div class="card empty">まだ投稿がありません。最初の投稿をしてみませんか。</div>`}`;
+}
 </script>
 </body>
 </html>
