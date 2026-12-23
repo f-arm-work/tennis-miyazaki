@@ -344,6 +344,8 @@ function eventCard(e,s,mineSt){
 }
 async function vHome(){
  const D=await homeData();
+ let wc=null;
+ if(ME){try{const since=new Date(Date.now()-30*86400000).toISOString();const r=await sb.from("wanted_posts").select("id",{count:"exact",head:true}).eq("sport_id",SITE.sportId).gte("created_at",since);if(!r.error)wc=r.count}catch(e){}}
  const list=D.events.filter(e=>!isPast(e)).filter(e=>areaFilter==="すべて"||courtById(e.courtId).area===areaFilter).filter(e=>levelFilter==="すべて"||e.level===levelFilter)
   .filter(e=>!q||(e.title+e.note+courtLabel(e)+e.circle).toLowerCase().includes(q.toLowerCase()));
  return `<div class="notice">宮崎市の${esc(SITE.sportName)}練習イベントを探せる無料サイトです。参加費は主催者への直接支払い（現地払い等）で、本サイトでは決済を行いません。</div>
