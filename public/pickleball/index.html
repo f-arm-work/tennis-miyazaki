@@ -654,7 +654,7 @@ async function render(){
  if(my!==_seq)return;
  const y=window.scrollY;$("#app").innerHTML=html;
  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("active",a.dataset.k===k));
- $("#hUser").innerHTML=ME?`<a class="hbtn" href="#/me">${esc(ME.name)}</a>`:`<a class="hbtn" href="#/login">ログイン</a>`;
+ $("#hUser").innerHTML=ME?`<span style="display:flex;gap:6px;align-items:center"><a class="hbtn" href="#/me" style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ME.name)}</a><button type="button" class="hbtn" style="border:0;color:#fff;font-family:inherit;cursor:pointer" onclick="logout()">ログアウト</button></span>`:`<a class="hbtn" href="#/login">ログイン</a>`;
  if(window._keep)window.scrollTo(0,y);
 }
 window.addEventListener("hashchange",()=>{window._keep=false;window.scrollTo(0,0);render()});
