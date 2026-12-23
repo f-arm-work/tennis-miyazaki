@@ -646,6 +646,7 @@ async function render(){
    case "contact":html=vContact();k="";break;
    case "terms":html=vTerms();k="";break;
    case "privacy":html=vPrivacy();k="";break;
+   case "wanted":html=await vWanted();k="";break;
    default:html=`<div class="card empty">ページが見つかりません。<br><a href="#/">ホームへ</a></div>`;
   }
  }catch(e){console.error(e);html=`<div class="card empty">読み込みに失敗しました。<br><span class="muted">${esc(jaError(e))}</span><br><button class="ghost" style="margin-top:10px" onclick="bust();render()">再読み込み</button></div>`}
