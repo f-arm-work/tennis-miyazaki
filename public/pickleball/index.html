@@ -117,8 +117,8 @@ function renderSportSwitch(){
  if(!lg||!lb||!sw)return;
  lg.textContent=SITE.icon;
  lb.textContent=SITE.label;
- sw.style.cssText="padding:6px 12px;background:#f3f4f6;display:flex;justify-content:space-between;align-items:center;gap:8px";
- sw.innerHTML=`<span id="sUser"></span><button type="button" id="sportChange" style="padding:6px 12px;border-radius:999px;border:1px solid #d1d5db;background:#fff;font-size:12px;font-weight:600">🔄 スポーツを変える</button>`;
+ sw.style.cssText="padding:6px 12px;background:#f3f4f6;display:flex;justify-content:flex-end;align-items:center;gap:8px";
+ sw.innerHTML=`<button type="button" id="sportChange" style="padding:6px 12px;border-radius:999px;border:1px solid #d1d5db;background:#fff;font-size:12px;font-weight:600">🔄 スポーツを変える</button><span id="sUser"></span>`;
  document.getElementById("sportChange").onclick=openSportPicker;
  renderUserBtn();
 }
