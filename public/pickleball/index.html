@@ -117,9 +117,15 @@ function renderSportSwitch(){
  if(!lg||!lb||!sw)return;
  lg.textContent=SITE.icon;
  lb.textContent=SITE.label;
- sw.style.cssText="padding:6px 12px;background:#f3f4f6;text-align:right";
- sw.innerHTML=`<button type="button" id="sportChange" style="padding:6px 12px;border-radius:999px;border:1px solid #d1d5db;background:#fff;font-size:12px;font-weight:600">🔄 スポーツを変える</button>`;
+ sw.style.cssText="padding:6px 12px;background:#f3f4f6;display:flex;justify-content:space-between;align-items:center;gap:8px";
+ sw.innerHTML=`<span id="sUser"></span><button type="button" id="sportChange" style="padding:6px 12px;border-radius:999px;border:1px solid #d1d5db;background:#fff;font-size:12px;font-weight:600">🔄 スポーツを変える</button>`;
  document.getElementById("sportChange").onclick=openSportPicker;
+ renderUserBtn();
+}
+function renderUserBtn(){
+ const su=document.getElementById("sUser");
+ if(!su)return;
+ su.innerHTML=(typeof ME!=="undefined"&&ME)?`<button type="button" onclick="logout()" style="padding:6px 12px;border-radius:999px;border:1px solid #d1d5db;background:#fff;font-size:12px;font-weight:600;font-family:inherit">ログアウト</button>`:"";
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",renderSportSwitch);else renderSportSwitch();
 const COURTS_TENNIS=[
@@ -656,7 +662,8 @@ async function render(){
  if(my!==_seq)return;
  const y=window.scrollY;$("#app").innerHTML=html;
  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("active",a.dataset.k===k));
- $("#hUser").innerHTML=ME?`<span style="display:flex;gap:6px;align-items:center"><a class="hbtn" href="#/me" style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ME.name)}</a><button type="button" class="hbtn" style="border:0;color:#fff;font-family:inherit;cursor:pointer" onclick="logout()">ログアウト</button></span>`:`<a class="hbtn" href="#/login">ログイン</a>`;
+ $("#hUser").innerHTML=ME?`<a class="hbtn" href="#/me">${esc(ME.name)}</a>`:`<a class="hbtn" href="#/login">ログイン</a>`;
+ renderUserBtn();
  if(window._keep)window.scrollTo(0,y);
 }
 window.addEventListener("hashchange",()=>{window._keep=false;window.scrollTo(0,0);render()});
