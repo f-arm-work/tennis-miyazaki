@@ -355,6 +355,7 @@ async function vHome(){
  const list=D.events.filter(e=>!isPast(e)).filter(e=>areaFilter==="すべて"||courtById(e.courtId).area===areaFilter).filter(e=>levelFilter==="すべて"||e.level===levelFilter)
   .filter(e=>!q||(e.title+e.note+courtLabel(e)+e.circle).toLowerCase().includes(q.toLowerCase()));
  return `<div class="notice">宮崎市の${esc(SITE.sportName)}練習イベントを探せる無料サイトです。参加費は主催者への直接支払い（現地払い等）で、本サイトでは決済を行いません。</div>
+ <a class="btn ghost wide" href="#/guide" style="margin-bottom:10px">🔰 はじめての方へ</a>
  <a class="btn ghost wide" href="#/wanted" style="margin-bottom:14px">🙋 参加したい人の投稿を見る・投稿する${wc===null?"":`（${wc}件）`}</a>
  <div class="card"><h2>練習イベントをさがす</h2>
  <div class="chips">${AREAS.map(a=>`<div class="chip ${a===areaFilter?"active":""}" onclick="areaFilter='${a}';render()">${a}</div>`).join("")}</div>
@@ -656,6 +657,7 @@ async function render(){
    case "terms":html=vTerms();k="";break;
    case "privacy":html=vPrivacy();k="";break;
    case "wanted":html=await vWanted();k="";break;
+   case "guide":html=guideHtml();k="";break;
    default:html=`<div class="card empty">ページが見つかりません。<br><a href="#/">ホームへ</a></div>`;
   }
  }catch(e){console.error(e);html=`<div class="card empty">読み込みに失敗しました。<br><span class="muted">${esc(jaError(e))}</span><br><button class="ghost" style="margin-top:10px" onclick="bust();render()">再読み込み</button></div>`}
@@ -708,6 +710,41 @@ const deleteWanted=guard(async id=>{
  if(!d.length)throw new Error("削除できませんでした");
  toast("削除しました");render();
 });
+function guideHtml(){
+ const h2='font-size:17px;margin:22px 0 8px';
+ const p='font-size:14px;line-height:1.8;margin:0 0 8px';
+ return `
+ <div style="padding:4px 2px 24px">
+  <h1 style="font-size:20px;margin:6px 0 10px">はじめての方へ</h1>
+  <p style="${p}">ピックルボールは、パドルと穴のあいたプラスチックのボールで遊ぶ、ネットをはさんだスポーツです。基本は2対2のダブルスで、シングルスもあります。初めてでも、その日のうちに、試合形式で遊べます。</p>
+
+  <h2 style="${h2}">最初に覚えるルールは1つだけ</h2>
+  <p style="${p}">ネットの前の約2メートルのエリアは「ノンボレーゾーン」、通称「キッチン」と呼ばれます。この中に立ったまま、ボールがバウンドする前に打つと反則です。細かいルールは、当日、一緒に遊ぶ人が教えてくれることが多いので、心配はいりません。</p>
+
+  <h2 style="${h2}">持ち物</h2>
+  <p style="${p}">最初に必要なのは、パドル、ボール、シューズの3つです。最初は、動きやすい服装と運動靴でも、参加できます。パドルとボールは、貸してもらえる場合が多いので、買う前に、主催者に聞いてみましょう。</p>
+  <p style="${p}">シューズは、横の動きが多いので、ランニングシューズより、テニスシューズや体育館用のシューズが向いています。</p>
+  <p style="${p}">飲み物とタオルも、忘れずに持って行きましょう。</p>
+
+  <h2 style="${h2}">はじめて参加する流れ</h2>
+  <ol style="${p};padding-left:20px">
+   <li>サークルやイベントの一覧から、近い場所と日程を選びます。</li>
+   <li>初心者歓迎かどうか、道具を借りられるかを確認します。</li>
+   <li>動きやすい服装、シューズ、飲み物、タオルを用意します。</li>
+   <li>当日は、あいさつをして、初めてであることを、主催者に伝えます。</li>
+  </ol>
+
+  <h2 style="${h2}">よくある質問</h2>
+  <p style="${p}"><b>運動が苦手でも大丈夫ですか。</b><br>コートが小さく、ボールもゆっくり飛ぶので、運動が得意でない人も、楽しめます。</p>
+  <p style="${p}"><b>道具を買ってから行くべきですか。</b><br>いいえ。まずは、借りて、試してから、選ぶと、失敗しにくいです。</p>
+  <p style="${p}"><b>1人で参加しても大丈夫ですか。</b><br>大丈夫です。「参加したい人」の投稿を使うと、一緒に始める仲間も、探せます。</p>
+
+  <div style="display:grid;gap:10px;margin-top:22px">
+   <a class="btn wide" href="#/">サークルを探す</a>
+   <a class="btn ghost wide" href="#/wanted">参加したい人として投稿する</a>
+  </div>
+ </div>`;
+}
 async function vWanted(){
  if(!ME)return vLogin("「参加したい人」の投稿を見るにはログインが必要です");
  const since=new Date(Date.now()-30*86400000).toISOString();
