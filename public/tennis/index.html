@@ -355,6 +355,7 @@ async function vHome(){
  const list=D.events.filter(e=>!isPast(e)).filter(e=>areaFilter==="すべて"||courtById(e.courtId).area===areaFilter).filter(e=>levelFilter==="すべて"||e.level===levelFilter)
   .filter(e=>!q||(e.title+e.note+courtLabel(e)+e.circle).toLowerCase().includes(q.toLowerCase()));
  return `<div class="notice">宮崎市の${esc(SITE.sportName)}練習イベントを探せる無料サイトです。参加費は主催者への直接支払い（現地払い等）で、本サイトでは決済を行いません。</div>
+ <a class="btn ghost wide" href="#/guide" style="margin-bottom:10px">🔰 はじめての方へ</a>
  <a class="btn ghost wide" href="#/wanted" style="margin-bottom:14px">🙋 参加したい人の投稿を見る・投稿する${wc===null?"":`（${wc}件）`}</a>
  <div class="card"><h2>練習イベントをさがす</h2>
  <div class="chips">${AREAS.map(a=>`<div class="chip ${a===areaFilter?"active":""}" onclick="areaFilter='${a}';render()">${a}</div>`).join("")}</div>
@@ -656,6 +657,7 @@ async function render(){
    case "terms":html=vTerms();k="";break;
    case "privacy":html=vPrivacy();k="";break;
    case "wanted":html=await vWanted();k="";break;
+   case "guide":html=guideHtml();k="";break;
    default:html=`<div class="card empty">ページが見つかりません。<br><a href="#/">ホームへ</a></div>`;
   }
  }catch(e){console.error(e);html=`<div class="card empty">読み込みに失敗しました。<br><span class="muted">${esc(jaError(e))}</span><br><button class="ghost" style="margin-top:10px" onclick="bust();render()">再読み込み</button></div>`}
@@ -708,6 +710,42 @@ const deleteWanted=guard(async id=>{
  if(!d.length)throw new Error("削除できませんでした");
  toast("削除しました");render();
 });
+function guideHtml(){
+ const h2='font-size:17px;margin:22px 0 8px';
+ const p='font-size:14px;line-height:1.8;margin:0 0 8px';
+ return `
+ <div style="padding:4px 2px 24px">
+  <h1 style="font-size:20px;margin:6px 0 10px">はじめての方へ</h1>
+  <p style="${p}">テニスは、ラケットでボールを打ち合う、ネットをはさんだスポーツです。シングルス（1対1）とダブルス（2対2）があります。サークルでは、レベルが近い人同士で、ラリーや、ゲーム形式を楽しむことが多く、初心者を歓迎している会も、あります。</p>
+
+  <h2 style="${h2}">最初は、これだけで大丈夫</h2>
+  <p style="${p}">最初から、きれいなフォームで、ラリーを続ける必要は、ありません。まずは、コートに慣れて、ボールを打つ楽しさを、味わうことが大切です。上達したい人は、あとから、レッスンやスクールを、組み合わせることもできます。</p>
+
+  <h2 style="${h2}">持ち物</h2>
+  <p style="${p}">最初に用意したいのは、動きやすい服装、運動靴かテニスシューズ、飲み物、タオルです。</p>
+  <p style="${p}">ラケットは、貸してもらえる場合もあります。買う前に、主催者に、聞いてみましょう。</p>
+  <p style="${p}">コートの種類（ハードコート、砂入り人工芝、クレーなど）によって、向いているシューズが、違うことがあります。初めてのコートでは、確認すると、安心です。</p>
+  <p style="${p}">日差しが強い季節は、帽子や日焼け止めがあると、助かります。</p>
+
+  <h2 style="${h2}">はじめて参加する流れ</h2>
+  <ol style="${p};padding-left:20px">
+   <li>サークルの一覧から、近い場所と日程を選びます。</li>
+   <li>初心者歓迎かどうか、ラケットを借りられるかを確認します。</li>
+   <li>服装、シューズ、飲み物、タオルを用意します。</li>
+   <li>当日は、あいさつをして、初めてであることを、主催者に伝えます。</li>
+  </ol>
+
+  <h2 style="${h2}">よくある質問</h2>
+  <p style="${p}"><b>運動が苦手でも大丈夫ですか。</b><br>初心者歓迎の会を選べば、無理なく、楽しめます。体力に不安があるときは、休みながら、参加できるか、主催者に聞いてみましょう。</p>
+  <p style="${p}"><b>道具を買ってから行くべきですか。</b><br>いいえ。まずは、借りられるか、確認して、試してから、選ぶと、失敗しにくいです。</p>
+  <p style="${p}"><b>1人で参加しても大丈夫ですか。</b><br>大丈夫です。「参加したい人」の投稿を使うと、一緒に始める仲間も、探せます。</p>
+
+  <div style="display:grid;gap:10px;margin-top:22px">
+   <a class="btn wide" href="#/">サークルを探す</a>
+   <a class="btn ghost wide" href="#/wanted">参加したい人として投稿する</a>
+  </div>
+ </div>`;
+}
 async function vWanted(){
  if(!ME)return vLogin("「参加したい人」の投稿を見るにはログインが必要です");
  const since=new Date(Date.now()-30*86400000).toISOString();
